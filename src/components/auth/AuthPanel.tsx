@@ -1,0 +1,197 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Flame, Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+
+export function AuthPanel() {
+  const router = useRouter();
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [status, setStatus] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus(null);
+    const supabase = createClient();
+
+    if (!supabase) {
+      setStatus({
+        type: 'success',
+        msg: 'Running in local Demo Mode — add Supabase env vars in .env.local to enable live Auth.',
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (mode === 'signup') {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: displayName || email.split('@')[0] },
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+        if (error) throw error;
+        setStatus({
+          type: 'success',
+          msg: 'Check your email to confirm your Move Squad account!',
+        });
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.push('/');
+      }
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        msg: err instanceof Error ? err.message : 'Authentication failed.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOAuth = async (provider: 'google' | 'apple') => {
+    const supabase = createClient();
+    if (!supabase) {
+      setStatus({
+        type: 'success',
+        msg: `${provider === 'google' ? 'Google' : 'Apple'} OAuth is wired up! Configure Supabase credentials in .env.local to activate.`,
+      });
+      return;
+    }
+
+    await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+  };
+
+  return (
+    <div className="max-w-md mx-auto space-y-4 py-4">
+      <div className="text-center space-y-2">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-glow">
+          <Flame className="h-6 w-6 fill-current" />
+        </div>
+        <h1 className="text-2xl font-black tracking-tight text-ink">
+          {mode === 'signin' ? 'Sign in to Move Squad' : 'Create Athlete Account'}
+        </h1>
+        <p className="text-xs text-ink-muted">
+          Track heavy lifts, chase PRs, and share sessions with your crew.
+        </p>
+        {!isSupabaseConfigured && (
+          <Badge variant="pr">
+            <ShieldCheck className="h-3 w-3" />
+            Offline Demo Mode Active
+          </Badge>
+        )}
+      </div>
+
+      <Card className="p-5 space-y-4">
+        {/* OAuth Providers */}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => void handleOAuth('google')}>
+            Continue w/ Google
+          </Button>
+          <Button variant="secondary" onClick={() => void handleOAuth('apple')}>
+            Continue w/ Apple
+          </Button>
+        </div>
+
+        <div className="relative text-center">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-line" />
+          </div>
+          <span className="relative bg-surface px-2 text-[10px] font-bold uppercase text-ink-muted">
+            Or Email
+          </span>
+        </div>
+
+        <form onSubmit={handleEmailAuth} className="space-y-3">
+          {mode === 'signup' && (
+            <input
+              type="text"
+              required
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Display Name"
+              className="w-full h-10 rounded-xl border border-line bg-canvas px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/60"
+            />
+          )}
+
+          <div className="relative">
+            <Mail className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="athlete@movesquad.app"
+              className="w-full h-10 rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/60"
+            />
+          </div>
+
+          <div className="relative">
+            <Lock className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password (min 6 chars)"
+              className="w-full h-10 rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/60"
+            />
+          </div>
+
+          {status && (
+            <p
+              className={`rounded-xl border px-3 py-2 text-xs ${
+                status.type === 'error'
+                  ? 'border-danger/40 bg-danger/10 text-danger'
+                  : 'border-pr/40 bg-pr-soft text-pr'
+              }`}
+            >
+              {status.msg}
+            </p>
+          )}
+
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
+            {mode === 'signin' ? 'Sign In' : 'Create Account'}
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </form>
+
+        <div className="flex items-center justify-between text-xs pt-1">
+          <button
+            onClick={() => {
+              setMode(mode === 'signin' ? 'signup' : 'signin');
+              setStatus(null);
+            }}
+            className="font-semibold text-ink-secondary hover:text-accent"
+          >
+            {mode === 'signin' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
+          </button>
+          <button
+            onClick={() => router.push('/')}
+            className="font-bold text-accent hover:underline"
+          >
+            Enter Demo →
+          </button>
+        </div>
+      </Card>
+    </div>
+  );
+}
