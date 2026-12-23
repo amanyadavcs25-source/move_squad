@@ -11,8 +11,12 @@ import {
   Shield,
   Timer,
   LogIn,
+  LogOut,
   Award,
+  CheckCircle2,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -27,7 +31,10 @@ export function ProfileView() {
   const [socialModal, setSocialModal] = useState<'followers' | 'following' | 'search' | null>(null);
   const [showSettings, setShowSettings] = useState(false);
 
+  const router = useRouter();
   const profile = useAppStore((s) => s.getCurrentProfile());
+  const authUser = useAppStore((s) => s.authUser);
+  const clearAuthenticatedUser = useAppStore((s) => s.clearAuthenticatedUser);
   const follows = useAppStore((s) => s.follows);
   const exercises = useAppStore((s) => s.exercises);
   const personalRecords = useAppStore((s) => s.personalRecords);
@@ -123,13 +130,40 @@ export function ProfileView() {
             </span>{' '}
             <span className="text-ink-muted">Following</span>
           </button>
-          <Link
-            href="/auth"
-            className="ml-auto inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-accent"
-          >
-            <LogIn className="h-3.5 w-3.5" />
-            Auth / Sync
-          </Link>
+          {authUser ? (
+            <div className="ml-auto flex items-center gap-2.5">
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Live
+              </span>
+              <button
+                onClick={() => {
+                  const supabase = createClient();
+                  if (supabase) {
+                    void supabase.auth.signOut().then(() => {
+                      clearAuthenticatedUser();
+                      router.push('/auth');
+                    });
+                  } else {
+                    clearAuthenticatedUser();
+                    router.push('/auth');
+                  }
+                }}
+                className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-danger transition-colors"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/auth"
+              className="ml-auto inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-accent"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Sign In
+            </Link>
+          )}
         </div>
 
         {/* Fitness Stat Grid */}

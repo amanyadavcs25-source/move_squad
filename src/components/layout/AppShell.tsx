@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { WifiOff, CloudUpload } from 'lucide-react';
 import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
+import { AuthSessionSync } from '@/components/auth/AuthSessionSync';
 import { useAppStore } from '@/lib/store/useAppStore';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <AuthSessionSync />
       <TopBar />
 
       {mounted && (!isOnline || pendingSyncIds.length > 0) && (

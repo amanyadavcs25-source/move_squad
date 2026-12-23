@@ -80,6 +80,12 @@ interface AppState {
   demoMode: boolean;
 
   // Auth & profiles
+  authUser: {
+    id: string;
+    email: string | null;
+    display_name: string;
+    avatar_url: string | null;
+  } | null;
   currentUserId: string;
   profiles: Profile[];
   follows: Record<string, string[]>;
@@ -103,10 +109,26 @@ interface AppState {
   pendingSyncIds: string[];
   restTimer: RestTimerState;
 
-  // Actions — UI
+  // Actions — UI & Auth Sync
   setTheme: (theme: 'dark' | 'light') => void;
   toggleTheme: () => void;
   setOnline: (online: boolean) => void;
+  setAuthenticatedUser: (user: {
+    id: string;
+    email: string | null;
+    display_name: string;
+    username?: string;
+    avatar_url: string | null;
+    bio?: string;
+    location?: string | null;
+    primary_focus?: string;
+    preferred_unit?: UnitSystem;
+    default_visibility?: WorkoutVisibility;
+    default_rest_seconds?: number;
+    gps_privacy_enabled?: boolean;
+    gps_privacy_radius_m?: number;
+  }) => void;
+  clearAuthenticatedUser: () => void;
   updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'location' | 'primary_focus' | 'preferred_unit' | 'default_visibility' | 'default_rest_seconds' | 'gps_privacy_enabled' | 'gps_privacy_radius_m'>>) => void;
   toggleUnitSystem: () => void;
 
@@ -206,6 +228,7 @@ export const useAppStore = create<AppState>()(
       isOnline: true,
       demoMode: true,
 
+      authUser: null,
       currentUserId: CURRENT_USER_ID,
       profiles: SEED_PROFILES,
       follows: SEED_FOLLOWS,
@@ -235,6 +258,77 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setOnline: (online) => set({ isOnline: online }),
+
+      setAuthenticatedUser: (user) =>
+        set((s) => {
+          const fallbackUsername = (
+            user.username ||
+            user.email?.split('@')[0] ||
+            'athlete'
+          )
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, '_')
+            .slice(0, 24);
+          const existing = s.profiles.find((p) => p.id === user.id);
+          const nextProfile: Profile = existing
+            ? {
+                ...existing,
+                display_name: user.display_name || existing.display_name,
+                avatar_url: user.avatar_url ?? existing.avatar_url,
+                bio: user.bio ?? existing.bio,
+                location: user.location !== undefined ? user.location : existing.location,
+                primary_focus: user.primary_focus ?? existing.primary_focus,
+                preferred_unit: user.preferred_unit ?? existing.preferred_unit,
+                default_visibility: user.default_visibility ?? existing.default_visibility,
+                default_rest_seconds: user.default_rest_seconds ?? existing.default_rest_seconds,
+                gps_privacy_enabled: user.gps_privacy_enabled ?? existing.gps_privacy_enabled,
+                gps_privacy_radius_m: user.gps_privacy_radius_m ?? existing.gps_privacy_radius_m,
+              }
+            : {
+                id: user.id,
+                username: fallbackUsername.length >= 3 ? fallbackUsername : `${fallbackUsername}_ms`,
+                display_name: user.display_name || 'Move Squad Athlete',
+                avatar_url: user.avatar_url,
+                bio: user.bio ?? '',
+                location: user.location ?? null,
+                primary_focus: user.primary_focus ?? 'Strength',
+                preferred_unit: user.preferred_unit ?? 'metric',
+                default_visibility: user.default_visibility ?? 'public',
+                default_rest_seconds: user.default_rest_seconds ?? 120,
+                gps_privacy_enabled: user.gps_privacy_enabled ?? true,
+                gps_privacy_radius_m: user.gps_privacy_radius_m ?? 250,
+                total_workouts: 0,
+                total_volume_kg: 0,
+                total_distance_m: 0,
+                current_weekly_streak: 0,
+                longest_weekly_streak: 0,
+                created_at: new Date().toISOString(),
+              };
+
+          return {
+            demoMode: false,
+            authUser: {
+              id: user.id,
+              email: user.email,
+              display_name: nextProfile.display_name,
+              avatar_url: nextProfile.avatar_url,
+            },
+            currentUserId: user.id,
+            profiles: existing
+              ? s.profiles.map((p) => (p.id === user.id ? nextProfile : p))
+              : [nextProfile, ...s.profiles],
+            follows: s.follows[user.id]
+              ? s.follows
+              : { ...s.follows, [user.id]: [] },
+          };
+        }),
+
+      clearAuthenticatedUser: () =>
+        set({
+          demoMode: true,
+          authUser: null,
+          currentUserId: CURRENT_USER_ID,
+        }),
 
       updateProfile: (patch) =>
         set((s) => ({
