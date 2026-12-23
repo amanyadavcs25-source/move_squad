@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Phase 3 Migration: Clubs, Challenge Rollups & Notifications
+-- VYRO — Phase 3 Migration: Clubs, Challenge Rollups & Notifications
 -- =============================================================================
 
 -- 1. Automatic Club Member Count Trigger

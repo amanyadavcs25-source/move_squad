@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { WifiOff, CloudUpload, Flame } from 'lucide-react';
+import { WifiOff, CloudUpload } from 'lucide-react';
 import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
 import { AuthSessionSync } from '@/components/auth/AuthSessionSync';
 import { AuthPanel } from '@/components/auth/AuthPanel';
+import { VyroMark } from '@/components/ui/VyroLogo';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
 
@@ -73,11 +74,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {isCheckingAuth ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-glow animate-pulse">
-            <Flame className="h-6 w-6 fill-current" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface border border-line shadow-glow animate-pulse">
+            <VyroMark className="h-8 w-8" />
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-ink-muted">
-            Loading Move Squad...
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ink-muted">
+            VYRO · Move with purpose
           </p>
         </div>
       ) : needsSignInGate ? (

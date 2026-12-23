@@ -68,7 +68,7 @@ export function Avatar({
         className
       )}
     >
-      {initials || 'MS'}
+      {initials || 'VY'}
     </div>
   );
 }

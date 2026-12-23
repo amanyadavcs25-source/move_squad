@@ -1,10 +1,10 @@
-# Move Squad — Social Strength Tracking (Strava for Lifters)
+# VYRO — Move with purpose.
 
 A high-contrast, offline-first workout tracking and social fitness application built for **gym & strength athletes** using **Next.js 15 (App Router) + Supabase (PostgreSQL + Auth + RLS) + Zustand + Tailwind CSS**.
 
 ## Features Included (Phase 1)
 - **Full Relational PostgreSQL Schema & RLS** in [`supabase/migrations/`](./supabase/migrations) covering Users/Profiles, Follows, Clubs, Exercises, Routines, Workouts, WorkoutSets (with generated Epley 1RM), PersonalRecords, GpsTrackPoints (with privacy-zone masking), Kudos, Threaded Comments, Challenges, ChallengeParticipants, and strictly private BodyMetrics.
-- **Auth & Demo Mode**: Supabase Email/Password + Google/Apple OAuth ready. If `.env.local` is not configured, Move Squad automatically boots in **local-first Demo Mode** with realistic seed data persisted in `localStorage`.
+- **Auth & Demo Mode**: Supabase Email/Password + Google/Apple OAuth ready. If `.env.local` is not configured, VYRO automatically boots in **local-first Demo Mode** with realistic seed data persisted in `localStorage`.
 - **Fast One-Handed Active Workout Logger**: Log sets, reps, weight (`kg`/`lbs`), set types (`W` Warm-up, Working, `D` Drop, `F` Failure), RPE/RIR, previous-session reference, live PR detection badges, and a floating configurable **Rest Timer** with audio chime & browser notification support.
 - **Exercise Library & Routine Builder**: Search/filter 35+ built-in exercises by muscle & equipment, create custom exercises, and build reusable workout splits.
 - **Strava-Style Social Feed**: `Following` & `Global` feeds, rich lift summary cards, privacy toggles (`Public` / `Followers` / `Private`), optimistic one-tap **Kudos**, sharing, and **threaded comments**.

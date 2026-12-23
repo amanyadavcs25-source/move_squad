@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Flame, Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
+import { VyroMark } from '@/components/ui/VyroLogo';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -56,7 +57,7 @@ export function AuthPanel() {
         if (error) throw error;
         setStatus({
           type: 'success',
-          msg: 'Check your email to confirm your Move Squad account!',
+          msg: 'Check your email to confirm your VYRO account!',
         });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -93,15 +94,24 @@ export function AuthPanel() {
 
   return (
     <div className="max-w-md mx-auto space-y-4 py-4">
-      <div className="text-center space-y-2">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-glow">
-          <Flame className="h-6 w-6 fill-current" />
+      <div className="text-center space-y-2.5">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface border border-line shadow-glow">
+          <VyroMark className="h-8 w-8" />
         </div>
-        <h1 className="text-2xl font-black tracking-tight text-ink">
-          {mode === 'signin' ? 'Sign in to Move Squad' : 'Create Athlete Account'}
-        </h1>
+        <div>
+          <h1 className="text-2xl font-black tracking-[0.06em] uppercase text-ink">
+            {mode === 'signin' ? (
+              <>VY<span className="text-accent">RO</span></>
+            ) : (
+              'Join VYRO'
+            )}
+          </h1>
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-accent">
+            Move with purpose.
+          </p>
+        </div>
         <p className="text-xs text-ink-muted">
-          Track heavy lifts, chase PRs, and share sessions with your crew.
+          Train. Track. Connect. Evolve. — Your fitness life, connected.
         </p>
         {!isSupabaseConfigured && (
           <Badge variant="pr">
@@ -177,7 +187,7 @@ export function AuthPanel() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="athlete@movesquad.app"
+              placeholder="athlete@vyro.app"
               className="w-full h-10 rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/60"
             />
           </div>

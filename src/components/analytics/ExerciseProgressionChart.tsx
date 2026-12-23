@@ -158,8 +158,8 @@ export function ExerciseProgressionChart() {
             <svg viewBox={`0 0 ${geom.w} ${geom.h}`} className="w-full h-auto block">
               <defs>
                 <linearGradient id="e1rm-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F5B942" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#F5B942" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#B9F36B" stopOpacity="0.30" />
+                  <stop offset="100%" stopColor="#B9F36B" stopOpacity="0" />
                 </linearGradient>
               </defs>
 
@@ -167,7 +167,7 @@ export function ExerciseProgressionChart() {
               <path
                 d={geom.linePath}
                 fill="none"
-                stroke="#F5B942"
+                stroke="#B9F36B"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -179,8 +179,8 @@ export function ExerciseProgressionChart() {
                     cx={c.x}
                     cy={c.y}
                     r={idx === geom.coords.length - 1 ? 4.5 : 3.2}
-                    fill={idx === geom.coords.length - 1 ? '#FF5C1A' : '#F5B942'}
-                    stroke="#0b0e14"
+                    fill={idx === geom.coords.length - 1 ? '#F5F5F2' : '#B9F36B'}
+                    stroke="#101114"
                     strokeWidth="1.5"
                   />
                   <text

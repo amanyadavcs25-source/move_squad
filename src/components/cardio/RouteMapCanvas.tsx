@@ -120,7 +120,7 @@ export function RouteMapCanvas({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'move-squad-route'}.gpx`;
+    a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'vyro-route'}.gpx`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -141,7 +141,7 @@ export function RouteMapCanvas({
           {/* Subtle topographic grid */}
           <defs>
             <pattern
-              id="move-squad-grid"
+              id="vyro-grid"
               width="28"
               height="28"
               patternUnits="userSpaceOnUse"
@@ -162,7 +162,7 @@ export function RouteMapCanvas({
             </filter>
           </defs>
 
-          <rect width={geometry.w} height={geometry.h} fill="url(#move-squad-grid)" />
+          <rect width={geometry.w} height={geometry.h} fill="url(#vyro-grid)" />
 
           {/* Owner sees dimmed dashed privacy-masked segments */}
           {isOwner && geometry.hasMasked && (
@@ -193,7 +193,7 @@ export function RouteMapCanvas({
             <polyline
               points={geometry.publicPoints}
               fill="none"
-              stroke="#FF5C1A"
+              stroke="#B9F36B"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -206,16 +206,16 @@ export function RouteMapCanvas({
             cx={geometry.firstPublic.x}
             cy={geometry.firstPublic.y}
             r="5.5"
-            fill="#22C55E"
-            stroke="#0b0e14"
+            fill="#B9F36B"
+            stroke="#101114"
             strokeWidth="2"
           />
           <circle
             cx={geometry.lastPublic.x}
             cy={geometry.lastPublic.y}
             r="5.5"
-            fill="#F5B942"
-            stroke="#0b0e14"
+            fill="#F5F5F2"
+            stroke="#101114"
             strokeWidth="2"
           />
         </svg>

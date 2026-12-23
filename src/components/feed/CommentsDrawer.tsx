@@ -169,7 +169,7 @@ export function CommentsDrawer({
             <button
               type="submit"
               disabled={!body.trim()}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white disabled:opacity-40 hover:bg-accent-hover transition-colors"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground disabled:opacity-40 hover:bg-accent-hover transition-colors"
               aria-label="Send comment"
             >
               <Send className="h-4 w-4" />

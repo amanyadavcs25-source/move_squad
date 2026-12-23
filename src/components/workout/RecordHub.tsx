@@ -24,7 +24,7 @@ export function RecordHub() {
             className={cn(
               'flex-1 inline-flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold transition-all',
               effectiveMode === 'strength'
-                ? 'bg-accent text-white shadow-sm'
+                ? 'bg-accent text-accent-foreground shadow-sm'
                 : 'text-ink-muted hover:text-ink'
             )}
           >
@@ -37,7 +37,7 @@ export function RecordHub() {
             className={cn(
               'flex-1 inline-flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-extrabold transition-all',
               effectiveMode === 'cardio'
-                ? 'bg-accent text-white shadow-sm'
+                ? 'bg-accent text-accent-foreground shadow-sm'
                 : 'text-ink-muted hover:text-ink'
             )}
           >

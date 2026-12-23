@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Normalized Relational Database Schema (PostgreSQL / Supabase)
+-- VYRO — Normalized Relational Database Schema (PostgreSQL / Supabase)
 -- Target: Gym & Strength Athletes (with full Dual Cardio/GPS support)
 -- =============================================================================
 

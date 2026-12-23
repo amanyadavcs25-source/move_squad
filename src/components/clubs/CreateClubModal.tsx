@@ -112,7 +112,7 @@ export function CreateClubModal({
               type="checkbox"
               checked={isPrivate}
               onChange={(e) => setIsPrivate(e.target.checked)}
-              className="h-4 w-4 accent-[#FF5C1A]"
+              className="h-4 w-4 accent-[#B9F36B]"
             />
           </label>
 

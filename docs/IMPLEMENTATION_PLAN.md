@@ -1,4 +1,4 @@
-# Move Squad — Phased Implementation Plan
+# VYRO — Phased Implementation Plan
 
 ## Phase 1 — Core Foundation (Delivered in This Repo)
 - **Database Schema & RLS**: Full normalized PostgreSQL schema covering all 14+ tables (profiles, follows, clubs, club_members, exercises, routines, routine_exercises, workouts, workout_exercises, workout_sets, personal_records, gps_track_points, kudos, comments, challenges, challenge_participants, body_metrics), trigram search indexes, generated Epley e1RM columns, aggregate triggers, views, and strict RLS policies.

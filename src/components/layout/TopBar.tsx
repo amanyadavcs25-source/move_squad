@@ -13,6 +13,7 @@ import {
   MessageSquare,
   UserPlus,
 } from 'lucide-react';
+import { VyroMark } from '@/components/ui/VyroLogo';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { formatRelativeTime } from '@/lib/utils/format';
@@ -51,15 +52,15 @@ export function TopBar() {
     <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4 relative">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-white shadow-glow">
-            <Flame className="h-4 w-4 fill-current" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-elevated border border-line group-hover:border-accent/50 transition-colors">
+            <VyroMark className="h-5 w-5" />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="text-[15px] font-black tracking-tight uppercase">
-              Move <span className="text-accent">Squad</span>
+            <span className="text-[15px] font-black tracking-[0.08em] uppercase text-ink">
+              VY<span className="text-accent">RO</span>
             </span>
-            <span className="text-[10px] font-medium text-ink-muted tracking-wider uppercase">
-              Strength Social
+            <span className="text-[9px] font-medium text-ink-muted tracking-[0.12em] uppercase">
+              Move with purpose
             </span>
           </div>
         </Link>
@@ -79,7 +80,7 @@ export function TopBar() {
           {isSupabaseConfigured && !authUser && (
             <Link
               href="/auth"
-              className="inline-flex items-center rounded-lg bg-accent px-2.5 h-8 text-[11px] font-bold text-white hover:bg-accent-hover transition-colors"
+              className="inline-flex items-center rounded-lg bg-accent px-2.5 h-8 text-[11px] font-bold text-accent-foreground hover:bg-accent-hover transition-colors"
             >
               Sign In
             </Link>
@@ -111,7 +112,7 @@ export function TopBar() {
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-black text-white">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-black text-accent-foreground">
                   {unreadCount}
                 </span>
               )}

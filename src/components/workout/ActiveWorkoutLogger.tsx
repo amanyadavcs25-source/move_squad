@@ -100,7 +100,7 @@ export function ActiveWorkoutLogger() {
                 Start blank and add exercises on the fly with previous-session references and live PR alerts.
               </p>
             </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-white shadow-glow">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-glow">
               <Dumbbell className="h-5 w-5" />
             </div>
           </div>

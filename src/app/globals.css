@@ -3,43 +3,43 @@
 @tailwind utilities;
 
 :root {
-  /* Light Athletic Theme */
-  --bg-canvas: #f4f5f7;
+  /* Light Theme — Off-White + Obsidian + Athletic Lime */
+  --bg-canvas: #f5f5f2;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #eceff3;
-  --border-line: #dce1e8;
-  --text-primary: #0d1016;
-  --text-secondary: #434b5a;
-  --text-muted: #6c7689;
-  --accent: #ff5412;
-  --accent-hover: #e54508;
-  --accent-soft: rgba(255, 84, 18, 0.12);
-  --accent-foreground: #ffffff;
+  --bg-surface-elevated: #ecece7;
+  --border-line: #dcdcd6;
+  --text-primary: #101114;
+  --text-secondary: #434750;
+  --text-muted: #777c86;
+  --accent: #6da31f;
+  --accent-hover: #5c8c18;
+  --accent-soft: rgba(185, 243, 107, 0.26);
+  --accent-foreground: #101114;
   --pr-gold: #d49000;
   --pr-gold-soft: rgba(245, 185, 66, 0.18);
-  --status-success: #16a34a;
+  --status-success: #4d8a14;
   --status-danger: #dc2626;
   --status-info: #0284c7;
 }
 
 .dark {
-  /* Default High-Contrast Dark Athletic Theme */
-  --bg-canvas: #090a0d;
-  --bg-surface: #12141a;
-  --bg-surface-elevated: #1a1d26;
-  --border-line: #242834;
-  --text-primary: #f5f7fa;
-  --text-secondary: #b4bccb;
-  --text-muted: #788296;
-  --accent: #ff5c1a;
-  --accent-hover: #ff7136;
-  --accent-soft: rgba(255, 92, 26, 0.14);
-  --accent-foreground: #ffffff;
-  --pr-gold: #f5b942;
-  --pr-gold-soft: rgba(245, 185, 66, 0.14);
-  --status-success: #22c55e;
+  /* Default Theme — Obsidian #101114, Off-White #F5F5F2, Electric Lime #B9F36B, Graphite #777C86 */
+  --bg-canvas: #101114;
+  --bg-surface: #17191e;
+  --bg-surface-elevated: #20232a;
+  --border-line: #282c35;
+  --text-primary: #f5f5f2;
+  --text-secondary: #c2c6ce;
+  --text-muted: #777c86;
+  --accent: #b9f36b;
+  --accent-hover: #c9f88a;
+  --accent-soft: rgba(185, 243, 107, 0.14);
+  --accent-foreground: #101114;
+  --pr-gold: #b9f36b;
+  --pr-gold-soft: rgba(185, 243, 107, 0.14);
+  --status-success: #b9f36b;
   --status-danger: #ef4444;
-  --status-info: #38bdf8;
+  --status-info: #93c5fd;
 }
 
 * {
@@ -52,14 +52,30 @@ body {
   color: var(--text-primary);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.01em;
 }
 
-/* Numeric tabular alignment for gym logs */
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+}
+
+/* Numeric tabular alignment for large workout statistics */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean scrollbars */
+/* Smooth athletic transitions */
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Minimal graphite scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

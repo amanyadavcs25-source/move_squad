@@ -293,7 +293,7 @@ export const useAppStore = create<AppState>()(
             : {
                 id: user.id,
                 username: fallbackUsername.length >= 3 ? fallbackUsername : `${fallbackUsername}_ms`,
-                display_name: user.display_name || 'Move Squad Athlete',
+                display_name: user.display_name || 'VYRO Athlete',
                 avatar_url: user.avatar_url,
                 bio: user.bio ?? '',
                 location: user.location ?? null,
@@ -502,7 +502,7 @@ export const useAppStore = create<AppState>()(
           id: generateId('ch'),
           title: input.title.trim(),
           description: input.description.trim(),
-          badge_color: input.badge_color ?? '#FF5C1A',
+          badge_color: input.badge_color ?? '#B9F36B',
           metric: input.metric,
           target_value: input.target_value,
           current_value: 0,
@@ -1215,7 +1215,7 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'move-squad-storage-v4',
+      name: 'vyro-storage-v4',
       storage: createJSONStorage(() =>
         typeof window !== 'undefined'
           ? window.localStorage

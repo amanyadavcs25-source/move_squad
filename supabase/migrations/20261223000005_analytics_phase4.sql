@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Phase 4 Migration: Analytics Views & Private Progress Photos
+-- VYRO — Phase 4 Migration: Analytics Views & Private Progress Photos
 -- =============================================================================
 
 -- 1. Weekly Workout Frequency, Tonnage & Distance Rollup

@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Phase 2 Migration: Cardio & GPS Privacy Helpers
+-- VYRO — Phase 2 Migration: Cardio & GPS Privacy Helpers
 -- =============================================================================
 
 -- Function to safely update a cardio workout's privacy-masked GPS zone flag

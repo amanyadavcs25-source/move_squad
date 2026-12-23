@@ -59,7 +59,7 @@ export function BottomNav() {
           <Link
             href="/record"
             className={cn(
-              'relative -mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-glow transition-transform active:scale-95 hover:bg-accent-hover ring-4 ring-canvas',
+              'relative -mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-glow transition-transform active:scale-95 hover:bg-accent-hover ring-4 ring-canvas',
               activeWorkout && 'ring-accent/30'
             )}
             aria-label="Record workout"

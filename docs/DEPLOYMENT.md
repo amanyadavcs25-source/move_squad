@@ -1,6 +1,6 @@
-# Move Squad — Cloud Deployment Guide (Railway + Supabase)
+# VYRO — Cloud Deployment Guide (Railway + Supabase)
 
-This guide deploys **Move Squad** (Next.js 15 App Router) to **Railway** using the included multi-stage `Dockerfile` and `railway.json`, backed by **Supabase** (PostgreSQL + RLS + Auth + Storage).
+This guide deploys **VYRO** (Next.js 15 App Router) to **Railway** using the included multi-stage `Dockerfile` and `railway.json`, backed by **Supabase** (PostgreSQL + RLS + Auth + Storage).
 
 ---
 
@@ -32,7 +32,7 @@ This guide deploys **Move Squad** (Next.js 15 App Router) to **Railway** using t
    cd /Users/amanyadav/.gemini/antigravity/scratch/ironlog
    git init
    git add .
-   git commit -m "Move Squad production release (Phases 1-4 + Railway Docker)"
+   git commit -m "VYRO production release (Phases 1-4 + Railway Docker)"
    git branch -M main
    git remote add origin https://github.com/<your-username>/ironlog.git
    git push -u origin main

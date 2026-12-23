@@ -273,7 +273,7 @@ export function CardioRecorder() {
           type="checkbox"
           checked={privacyEnabled}
           onChange={(e) => setPrivacyEnabled(e.target.checked)}
-          className="h-4 w-4 accent-[#FF5C1A] shrink-0"
+          className="h-4 w-4 accent-[#B9F36B] shrink-0"
           aria-label="Toggle GPS privacy zone"
         />
       </Card>

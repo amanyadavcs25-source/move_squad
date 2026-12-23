@@ -39,7 +39,7 @@ export function RestTimerBar() {
       if (prevRunning.current && restTimer.remainingSeconds === 0) {
         playTimerChime();
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          new Notification('Move Squad Rest Complete', {
+          new Notification('VYRO Rest Complete', {
             body: 'Time for your next set!',
           });
         }

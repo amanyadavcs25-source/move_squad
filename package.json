@@ -1,8 +1,8 @@
 {
-  "name": "move-squad",
+  "name": "vyro",
   "version": "0.1.0",
   "private": true,
-  "description": "Strava-inspired social workout tracking platform for gym and strength athletes",
+  "description": "VYRO — Move with purpose. Train. Track. Connect. Evolve.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

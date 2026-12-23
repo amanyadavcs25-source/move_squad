@@ -43,7 +43,7 @@ export function AuthSessionSync() {
         meta.full_name ||
         meta.name ||
         user.email?.split('@')[0] ||
-        'Move Squad Athlete';
+        'VYRO Athlete';
 
       setAuthenticatedUser({
         id: user.id,

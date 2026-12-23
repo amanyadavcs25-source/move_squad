@@ -54,7 +54,7 @@ export function WorkoutCard({
   const currentProfile = useAppStore((s) => s.getCurrentProfile());
 
   const author = profiles.find((p) => p.id === workout.user_id) ?? {
-    display_name: 'Move Squad Athlete',
+    display_name: 'VYRO Athlete',
     username: 'athlete',
     avatar_url: null,
   };
@@ -90,11 +90,11 @@ export function WorkoutCard({
       ? `${author.display_name} — ${workout.title} (${formatDistance(
           workout.distance_meters,
           unit
-        )}, ${formatPace(workout.avg_pace_sec_per_km, unit)}) on Move Squad`
+        )}, ${formatPace(workout.avg_pace_sec_per_km, unit)}) on VYRO`
       : `${author.display_name} — ${workout.title} (${formatVolume(
           workout.total_volume_kg,
           unit
-        )}, ${workout.total_sets} sets) on Move Squad`;
+        )}, ${workout.total_sets} sets) on VYRO`;
     try {
       if (navigator.share) {
         await navigator.share({ title: workout.title, text: shareText });

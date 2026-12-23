@@ -158,7 +158,7 @@ export function ProfileView() {
           ) : (
             <Link
               href="/auth"
-              className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground hover:bg-accent-hover transition-colors"
             >
               <LogIn className="h-3.5 w-3.5" />
               Sign In
@@ -260,7 +260,7 @@ export function ProfileView() {
               onChange={(e) =>
                 updateProfile({ gps_privacy_enabled: e.target.checked })
               }
-              className="h-4 w-4 accent-[#FF5C1A]"
+              className="h-4 w-4 accent-[#B9F36B]"
             />
           </div>
         </Card>

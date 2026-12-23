@@ -16,13 +16,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Move Squad — Social Strength Tracking',
+  title: 'VYRO — Move with purpose.',
   description:
-    'Strava-inspired workout tracking and social fitness platform engineered for gym and strength athletes.',
+    'Train. Track. Connect. Evolve. Your social fitness platform for strength, cardio, PRs, and community.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#090A0D',
+  themeColor: '#101114',
   width: 'device-width',
   initialScale: 1,
 };

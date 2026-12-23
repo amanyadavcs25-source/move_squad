@@ -8,10 +8,10 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 
 function zoneColor(sets: number): string {
-  if (sets >= 12) return '#FF5C1A'; // High load
-  if (sets >= 6) return '#F5B942'; // Optimal hypertrophy zone
-  if (sets >= 1) return '#38BDF8'; // Maintenance / recovering
-  return 'rgba(148,163,184,0.18)'; // Untrained
+  if (sets >= 12) return '#B9F36B'; // High load — electric lime
+  if (sets >= 6) return '#88B84A'; // Optimal hypertrophy zone
+  if (sets >= 1) return '#777C86'; // Maintenance / recovering — graphite
+  return 'rgba(119,124,134,0.22)'; // Untrained
 }
 
 export function MuscleSplitCard() {
@@ -55,13 +55,13 @@ export function MuscleSplitCard() {
         </h2>
         <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-muted">
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-sky-400" /> Maint
+            <span className="h-2 w-2 rounded-full bg-[#777C86]" /> Maint
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-pr" /> Optimal
+            <span className="h-2 w-2 rounded-full bg-[#88B84A]" /> Optimal
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-accent" /> High
+            <span className="h-2 w-2 rounded-full bg-[#B9F36B]" /> High
           </span>
         </div>
       </div>

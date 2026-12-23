@@ -670,7 +670,7 @@ export const SEED_CHALLENGES: Challenge[] = [
     id: 'ch_1',
     title: '50-Ton December Iron',
     description: 'Accumulate 50,000 kg of working set volume across the month.',
-    badge_color: '#FF5C1A',
+    badge_color: '#B9F36B',
     metric: 'total_volume_kg',
     target_value: 50000,
     current_value: 38420,

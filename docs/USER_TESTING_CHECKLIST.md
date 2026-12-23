@@ -1,4 +1,4 @@
-# Move Squad — Live User Testing Checklist (Railway + Supabase + Google Auth)
+# VYRO — Live User Testing Checklist (Railway + Supabase + Google Auth)
 
 Complete these 5 checks in order so real testers can sign in with Google on your live Railway link.
 

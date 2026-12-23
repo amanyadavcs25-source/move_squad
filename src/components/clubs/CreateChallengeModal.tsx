@@ -18,7 +18,7 @@ export function CreateChallengeModal({
   const [description, setDescription] = useState('');
   const [metric, setMetric] = useState<Challenge['metric']>('total_volume_kg');
   const [targetValue, setTargetValue] = useState('25000');
-  const [color, setColor] = useState('#FF5C1A');
+  const [color, setColor] = useState('#B9F36B');
 
   if (!open) return null;
 
@@ -121,7 +121,7 @@ export function CreateChallengeModal({
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-ink-secondary">Badge Color:</span>
-            {['#FF5C1A', '#F5B942', '#38BDF8', '#22C55E', '#A855F7'].map((swatch) => (
+            {['#B9F36B', '#F5F5F2', '#777C86', '#38BDF8', '#A855F7'].map((swatch) => (
               <button
                 key={swatch}
                 type="button"

@@ -242,7 +242,7 @@ export function exportWorkoutToGpx(title: string, points: GpsTrackPoint[]): stri
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Move Squad" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="VYRO" xmlns="http://www.topografix.com/GPX/1/1">
   <trk>
     <name>${safeTitle}</name>
     <trkseg>

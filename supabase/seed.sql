@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Seed Data (Global Strength Exercise Catalog & Sample Challenges)
+-- VYRO — Seed Data (Global Strength Exercise Catalog & Sample Challenges)
 -- =============================================================================
 
 INSERT INTO public.exercises (slug, name, primary_muscle, secondary_muscles, equipment, movement_pattern, is_compound, instructions)

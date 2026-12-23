@@ -1,5 +1,5 @@
 -- =============================================================================
--- MOVE SQUAD — Row-Level Security (RLS) Policies & Authorization Helpers
+-- VYRO — Row-Level Security (RLS) Policies & Authorization Helpers
 -- =============================================================================
 
 -- Enable RLS on every application table

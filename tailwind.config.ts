@@ -36,8 +36,8 @@ const config: Config = {
         mono: ['var(--font-jetbrains-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        glow: '0 0 0 1px rgba(255, 92, 26, 0.25), 0 8px 28px -6px rgba(255, 92, 26, 0.35)',
-        card: '0 1px 2px rgba(0, 0, 0, 0.22), 0 8px 24px -16px rgba(0, 0, 0, 0.45)',
+        glow: '0 0 0 1px rgba(185, 243, 107, 0.28), 0 10px 30px -8px rgba(185, 243, 107, 0.32)',
+        card: '0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 28px -18px rgba(0, 0, 0, 0.6)',
       },
       borderRadius: {
         xl: '1rem',
