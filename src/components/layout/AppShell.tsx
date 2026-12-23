@@ -8,6 +8,7 @@ import { BottomNav } from './BottomNav';
 import { AuthSessionSync } from '@/components/auth/AuthSessionSync';
 import { AuthPanel } from '@/components/auth/AuthPanel';
 import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
+import { PublicProfileModal } from '@/components/profile/PublicProfileModal';
 import { VyroMark } from '@/components/ui/VyroLogo';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
@@ -22,7 +23,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const authUser = useAppStore((s) => s.authUser);
   const authChecked = useAppStore((s) => s.authChecked);
   const demoPreviewAllowed = useAppStore((s) => s.demoPreviewAllowed);
+  const toastMessage = useAppStore((s) => s.toastMessage);
+  const clearToast = useAppStore((s) => s.clearToast);
   const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const id = setTimeout(() => clearToast(), 2400);
+    return () => clearTimeout(id);
+  }, [toastMessage, clearToast]);
 
   useEffect(() => {
     setMounted(true);
@@ -126,6 +135,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <BottomNav />
           <OnboardingModal />
+          <PublicProfileModal />
+          {toastMessage && (
+            <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] rounded-full border border-accent/40 bg-surface/95 px-4 py-2 text-xs font-bold text-ink shadow-glow backdrop-blur-xl pointer-events-none whitespace-nowrap">
+              <span className="inline-block h-2 w-2 rounded-full bg-accent mr-2 align-middle" />
+              {toastMessage}
+            </div>
+          )}
         </>
       )}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { X, Trophy, Medal } from 'lucide-react';
+import { X, Trophy, Medal, UserPlus, UserCheck } from 'lucide-react';
 import type { Challenge } from '@/types/database';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -21,7 +21,11 @@ export function LeaderboardModal({
   const profiles = useAppStore((s) => s.profiles);
   const personalRecords = useAppStore((s) => s.personalRecords);
   const currentUserId = useAppStore((s) => s.currentUserId);
+  const follows = useAppStore((s) => s.follows);
+  const toggleFollow = useAppStore((s) => s.toggleFollow);
+  const openPublicProfile = useAppStore((s) => s.openPublicProfile);
   const unit = useAppStore((s) => s.getCurrentProfile().preferred_unit);
+  const myFollowing = follows[currentUserId] ?? [];
 
   const ranked = useMemo(() => {
     if (!challenge) return [];
@@ -91,13 +95,20 @@ export function LeaderboardModal({
                 )[0]
               : null;
             const isMe = row.user_id === currentUserId;
+            const isFollowing = myFollowing.includes(row.user_id);
             const pct = Math.min(100, Math.round((row.value / challenge.target_value) * 100));
 
             return (
               <div
                 key={row.user_id}
+                onClick={() => openPublicProfile(row.user_id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') openPublicProfile(row.user_id);
+                }}
                 className={cn(
-                  'px-4 py-3 flex items-center gap-3',
+                  'px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-surface-elevated/60 transition-colors',
                   isMe && 'bg-accent-soft/45'
                 )}
               >
@@ -159,6 +170,33 @@ export function LeaderboardModal({
                       <span className="font-mono text-[10px] text-ink-muted w-8 text-right">
                         {pct}%
                       </span>
+                    )}
+                    {!isMe && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFollow(row.user_id);
+                        }}
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold shrink-0 transition-colors',
+                          isFollowing
+                            ? 'border-line bg-surface-elevated text-ink-secondary'
+                            : 'border-accent bg-accent text-accent-foreground'
+                        )}
+                      >
+                        {isFollowing ? (
+                          <>
+                            <UserCheck className="h-3 w-3 text-accent" />
+                            Following
+                          </>
+                        ) : (
+                          <>
+                            <UserPlus className="h-3 w-3" />
+                            Follow
+                          </>
+                        )}
+                      </button>
                     )}
                   </div>
                 </div>

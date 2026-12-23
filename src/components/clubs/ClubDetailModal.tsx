@@ -49,6 +49,7 @@ export function ClubDetailModal({
   const currentUserId = useAppStore((s) => s.currentUserId);
   const toggleJoinClub = useAppStore((s) => s.toggleJoinClub);
   const toggleFollow = useAppStore((s) => s.toggleFollow);
+  const openPublicProfile = useAppStore((s) => s.openPublicProfile);
   const unit = useAppStore((s) => s.getCurrentProfile().preferred_unit);
 
   const myFollowing = useMemo(() => follows[currentUserId] ?? [], [follows, currentUserId]);
@@ -212,11 +213,18 @@ export function ClubDetailModal({
                 {rankedMembers.map((row, idx) => {
                   const rank = idx + 1;
                   const isMe = row.profile.id === currentUserId;
+                  const isFollowing = myFollowing.includes(row.profile.id);
                   return (
                     <div
                       key={row.profile.id}
+                      onClick={() => openPublicProfile(row.profile.id)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') openPublicProfile(row.profile.id);
+                      }}
                       className={cn(
-                        'p-3 flex items-center gap-3',
+                        'p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-elevated/60 transition-colors',
                         isMe && 'bg-accent-soft/35'
                       )}
                     >
@@ -253,18 +261,47 @@ export function ClubDetailModal({
                             {formatRankValue(row)}
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {row.tags.slice(0, 2).map((tag) => (
-                            <span
-                              key={tag.id}
+                        <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex flex-wrap gap-1">
+                            {row.tags.slice(0, 2).map((tag) => (
+                              <span
+                                key={tag.id}
+                                className={cn(
+                                  'inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-bold',
+                                  tag.className
+                                )}
+                              >
+                                {tag.label}
+                              </span>
+                            ))}
+                          </div>
+                          {!isMe && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFollow(row.profile.id);
+                              }}
                               className={cn(
-                                'inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-bold',
-                                tag.className
+                                'inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold shrink-0 transition-colors',
+                                isFollowing
+                                  ? 'border-line bg-surface-elevated text-ink-secondary'
+                                  : 'border-accent bg-accent text-accent-foreground'
                               )}
                             >
-                              {tag.label}
-                            </span>
-                          ))}
+                              {isFollowing ? (
+                                <>
+                                  <UserCheck className="h-3 w-3 text-accent" />
+                                  Following
+                                </>
+                              ) : (
+                                <>
+                                  <UserPlus className="h-3 w-3" />
+                                  Follow
+                                </>
+                              )}
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -285,7 +322,11 @@ export function ClubDetailModal({
                     className="rounded-xl border border-line bg-canvas/60 p-3 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => openPublicProfile(row.profile.id)}
+                        className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition-opacity"
+                      >
                         <Avatar
                           name={row.profile.display_name}
                           src={row.profile.avatar_url}
@@ -299,7 +340,7 @@ export function ClubDetailModal({
                             @{row.profile.username} · {row.profile.primary_focus}
                           </p>
                         </div>
-                      </div>
+                      </button>
                       {!isMe && (
                         <Button
                           variant={isFollowing ? 'secondary' : 'primary'}

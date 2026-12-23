@@ -117,6 +117,8 @@ interface AppState {
   activeWorkout: ActiveWorkoutDraft | null;
   pendingSyncIds: string[];
   restTimer: RestTimerState;
+  selectedAthleteId: string | null;
+  toastMessage: string | null;
 
   // Actions — UI & Auth Sync
   setTheme: (theme: 'dark' | 'light') => void;
@@ -143,6 +145,12 @@ interface AppState {
   setWeeklyGoal: (goal: number) => void;
   completeOnboarding: () => void;
   mergeRemoteProfiles: (remoteProfiles: Profile[]) => void;
+  mergeRemoteWorkouts: (remoteWorkouts: Workout[]) => void;
+  setUserFollows: (userId: string, followingIds: string[]) => void;
+  openPublicProfile: (userId: string) => void;
+  closePublicProfile: () => void;
+  showToast: (message: string) => void;
+  clearToast: () => void;
   updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'location' | 'primary_focus' | 'preferred_unit' | 'default_visibility' | 'default_rest_seconds' | 'gps_privacy_enabled' | 'gps_privacy_radius_m'>>) => void;
   toggleUnitSystem: () => void;
 
@@ -283,6 +291,8 @@ export const useAppStore = create<AppState>()(
 
       activeWorkout: null,
       pendingSyncIds: [],
+      selectedAthleteId: null,
+      toastMessage: null,
       restTimer: {
         isRunning: false,
         totalSeconds: 120,
@@ -380,6 +390,27 @@ export const useAppStore = create<AppState>()(
           for (const rp of remoteProfiles) byId.set(rp.id, rp);
           return { profiles: Array.from(byId.values()) };
         }),
+      mergeRemoteWorkouts: (remoteWorkouts) =>
+        set((s) => {
+          if (remoteWorkouts.length === 0) return s;
+          const byClient = new Map<string, Workout>();
+          for (const w of s.workouts) byClient.set(w.client_id, w);
+          for (const rw of remoteWorkouts) byClient.set(rw.client_id, rw);
+          const merged = Array.from(byClient.values()).sort(
+            (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime()
+          );
+          return { workouts: merged };
+        }),
+      setUserFollows: (userId, followingIds) =>
+        set((s) => {
+          const existing = s.follows[userId] ?? [];
+          const merged = Array.from(new Set([...existing, ...followingIds]));
+          return { follows: { ...s.follows, [userId]: merged } };
+        }),
+      openPublicProfile: (userId) => set({ selectedAthleteId: userId }),
+      closePublicProfile: () => set({ selectedAthleteId: null }),
+      showToast: (message) => set({ toastMessage: message }),
+      clearToast: () => set({ toastMessage: null }),
 
       updateProfile: (patch) => {
         const { authUser, currentUserId } = get();
@@ -410,11 +441,15 @@ export const useAppStore = create<AppState>()(
           : [...currentList, targetUserId];
 
         // Optimistic update
+        const targetProfile = get().profiles.find((p) => p.id === targetUserId);
         set({
           follows: {
             ...follows,
             [currentUserId]: nextList,
           },
+          toastMessage: isCurrentlyFollowing
+            ? `Unfollowed ${targetProfile?.display_name.split(' ')[0] ?? 'athlete'}`
+            : `Following ${targetProfile?.display_name.split(' ')[0] ?? 'athlete'}`,
         });
 
         // Fire remote sync (rollback on failure when Supabase configured)

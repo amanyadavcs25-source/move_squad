@@ -1,42 +1,32 @@
 # VYRO — Move with purpose.
 
-A high-contrast, offline-first workout tracking and social fitness application built for **gym & strength athletes** using **Next.js 15 (App Router) + Supabase (PostgreSQL + Auth + RLS) + Zustand + Tailwind CSS**.
+*Train. Track. Connect. Evolve.* — A production-ready, Strava-inspired social fitness platform built with **Next.js 15 (App Router) + Supabase (PostgreSQL, Auth, RLS, Storage) + Zustand + Tailwind CSS**, themed in **Obsidian (`#101114`), Off-White (`#F5F5F2`), Electric Lime (`#B9F36B`), and Graphite (`#777C86`)**.
 
-## Features Included (Phase 1)
-- **Full Relational PostgreSQL Schema & RLS** in [`supabase/migrations/`](./supabase/migrations) covering Users/Profiles, Follows, Clubs, Exercises, Routines, Workouts, WorkoutSets (with generated Epley 1RM), PersonalRecords, GpsTrackPoints (with privacy-zone masking), Kudos, Threaded Comments, Challenges, ChallengeParticipants, and strictly private BodyMetrics.
-- **Auth & Demo Mode**: Supabase Email/Password + Google/Apple OAuth ready. If `.env.local` is not configured, VYRO automatically boots in **local-first Demo Mode** with realistic seed data persisted in `localStorage`.
-- **Fast One-Handed Active Workout Logger**: Log sets, reps, weight (`kg`/`lbs`), set types (`W` Warm-up, Working, `D` Drop, `F` Failure), RPE/RIR, previous-session reference, live PR detection badges, and a floating configurable **Rest Timer** with audio chime & browser notification support.
-- **Exercise Library & Routine Builder**: Search/filter 35+ built-in exercises by muscle & equipment, create custom exercises, and build reusable workout splits.
-- **Strava-Style Social Feed**: `Following` & `Global` feeds, rich lift summary cards, privacy toggles (`Public` / `Followers` / `Private`), optimistic one-tap **Kudos**, sharing, and **threaded comments**.
-- **Profile & Social Graph**: Stats grid, weekly streak, PR showcase, trophy case, followers/following lists, and athlete search.
-- **High-Contrast Athletic UI**: Dark Mode default with Light Mode toggle, ember-orange accent (`#FF5C1A`), PR gold highlights (`#F5B942`), and persistent 5-tab bottom navigation (`Feed`, `Clubs`, `Record (+)`, `Progress`, `Profile`).
+## Complete Feature Set (Final Release)
+- **Auth & Live Onboarding**: Google OAuth + Email/Password via Supabase SSR with Sign-In Gate, auto profile creation, first-time onboarding modal, and automatic offline-first Demo Mode fallback.
+- **Dual Workout Tracking Engine**:
+  - **Strength Logger**: One-handed set logger (`Working`/`W`/`D`/`F`), RPE/RIR, previous-session reference, live PR detection (Weight / Epley e1RM / Volume), auto-triggered Rest Timer with chime/notifications, Routine Builder, and searchable Exercise Library + custom movements.
+  - **Cardio & GPS Tracker**: Live `Run` / `Cycle` / `Walk` recording, Haversine distance, pace, elevation profile, km splits, GPX export, indoor Route Simulator, and RLS-enforced **GPS Privacy Zones**.
+- **Social Feed & Viral Sharing**: Explore & Following feeds with sport filters, Weekly Goal SVG ring, optimistic Kudos, threaded comments, workout deletion, and **720×900 downloadable PNG Story Cards** for Instagram/WhatsApp.
+- **Clubs, Leaderboards, Performance Tags & Events**: Clickable clubs with **Leaderboard** (`Score`/`Volume`/`Workouts`/`Streak`), **Members**, and **Club Feed**; automatic **Performance Tags** (`Apex Lifter`, `1M Club`, `Iron Streak`, `Consistent`, `Hybrid Engine`, `PR Hunter`); tappable **Public Athlete Profiles** with **Head-to-Head** compare and one-tap **Follow**; monthly challenges; and **Physical Events Near You** with `Near Me` distance sorting, RSVP, and Host Event modal.
+- **Analytics & Private Vault**: 6-week Trend Charts, per-exercise Epley e1RM / Max Weight graphs, Muscle Recovery Heatmap, and strictly private Body Metrics + Progress Photo vault with blur/reveal shield.
+- **Consumer & Production Polish**: Installable PWA (`manifest.ts` + `icon.svg`), Help Center (`/help`), Privacy Policy (`/privacy`), Terms (`/terms`), branded 404/error screens, JSON data backup export, native Railway security headers (`next.config.ts`), multi-stage `Dockerfile`, and `GET /api/health`.
 
-## Quick Start
+## Database Setup (Supabase)
+Run in **SQL Editor** in exact order:
+1. `supabase/migrations/20261223000001_initial_schema.sql`
+2. `supabase/migrations/20261223000002_rls_policies.sql`
+3. `supabase/migrations/20261223000003_gps_phase2_helpers.sql`
+4. `supabase/migrations/20261223000004_clubs_challenges_phase3.sql`
+5. `supabase/migrations/20261223000005_analytics_phase4.sql`
+6. `supabase/seed.sql`
 
-```bash
-cd /Users/amanyadav/.gemini/antigravity/scratch/ironlog
-npm install
-npm run dev
-```
+## Deployment (Railway)
+1. Upload the project to GitHub (`railway.json` + `Dockerfile` at repo root).
+2. Add environment variables in Railway:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL`
+3. Generate Domain & configure Google OAuth Callback URL in Supabase.
 
-Open [http://localhost:3000](http://localhost:3000). The app works immediately in **Demo Mode** without any backend setup!
-
-### Connect Live Supabase Backend (Optional)
-1. Create a Supabase project and run:
-   - `supabase/migrations/20261223000001_initial_schema.sql`
-   - `supabase/migrations/20261223000002_rls_policies.sql`
-   - `supabase/migrations/20261223000003_gps_phase2_helpers.sql`
-   - `supabase/migrations/20261223000004_clubs_challenges_phase3.sql`
-   - `supabase/migrations/20261223000005_analytics_phase4.sql`
-   - `supabase/seed.sql`
-2. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-3. Enable Google / Apple providers in **Supabase Dashboard → Authentication → Providers**.
-4. Create Storage buckets: `avatars` (public), `workout-photos` (public), `progress-photos` (private).
-
-## Scripts
-- `npm run dev` — Start local dev server
-- `npm run build` — Production build
-- `npm run typecheck` — TypeScript check
-- `npm run lint` — ESLint check
-
-See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) and [`docs/IMPLEMENTATION_PLAN.md`](./docs/IMPLEMENTATION_PLAN.md) for full architecture and roadmap details.
+See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) and [`docs/USER_TESTING_CHECKLIST.md`](./docs/USER_TESTING_CHECKLIST.md).

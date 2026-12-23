@@ -1,13 +1,17 @@
 import { createClient } from '@/lib/supabase/client';
 import type { Comment } from '@/types/database';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function toggleKudosRemote(
   workoutId: string,
   userId: string,
   shouldLike: boolean
 ): Promise<{ ok: boolean; error?: string }> {
   const supabase = createClient();
-  if (!supabase) return { ok: true }; // Handled locally in Demo Mode
+  if (!supabase || !UUID_RE.test(workoutId) || !UUID_RE.test(userId)) {
+    return { ok: true };
+  }
 
   if (shouldLike) {
     const { error } = await supabase
@@ -28,7 +32,9 @@ export async function postCommentRemote(
   comment: Omit<Comment, 'created_at'>
 ): Promise<{ ok: boolean; error?: string }> {
   const supabase = createClient();
-  if (!supabase) return { ok: true };
+  if (!supabase || !UUID_RE.test(comment.workout_id) || !UUID_RE.test(comment.user_id)) {
+    return { ok: true };
+  }
 
   const { error } = await supabase.from('comments').insert({
     id: comment.id,

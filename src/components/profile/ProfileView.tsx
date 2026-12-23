@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   HelpCircle,
   Download,
+  Share2,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -46,6 +47,22 @@ export function ProfileView() {
   const workouts = useAppStore((s) => s.workouts);
   const bodyMetrics = useAppStore((s) => s.bodyMetrics);
   const updateProfile = useAppStore((s) => s.updateProfile);
+  const showToast = useAppStore((s) => s.showToast);
+
+  const handleInviteFriends = async () => {
+    const url = typeof window !== 'undefined' ? `${window.location.origin}/auth` : '';
+    const text = 'Train with me on VYRO — Move with purpose.';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Join VYRO', text, url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        showToast('Invite link copied!');
+      }
+    } catch {
+      // Canceled
+    }
+  };
 
   const handleExportData = () => {
     const payload = {
@@ -368,11 +385,17 @@ export function ProfileView() {
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-line pt-3 gap-2">
-            <Button variant="secondary" size="sm" onClick={handleExportData}>
-              <Download className="h-3.5 w-3.5 text-accent" />
-              Export My Data (JSON)
-            </Button>
+          <div className="flex items-center justify-between border-t border-line pt-3 gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Button variant="primary" size="sm" onClick={() => void handleInviteFriends()}>
+                <Share2 className="h-3.5 w-3.5" />
+                Invite Friends
+              </Button>
+              <Button variant="secondary" size="sm" onClick={handleExportData}>
+                <Download className="h-3.5 w-3.5 text-accent" />
+                Export JSON
+              </Button>
+            </div>
             <div className="flex items-center gap-3 text-[11px] text-ink-muted">
               <Link href="/privacy" className="hover:text-accent">Privacy</Link>
               <Link href="/terms" className="hover:text-accent">Terms</Link>

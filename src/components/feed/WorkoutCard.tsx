@@ -55,6 +55,7 @@ export function WorkoutCard({
   const likedWorkoutIds = useAppStore((s) => s.likedWorkoutIds);
   const toggleKudos = useAppStore((s) => s.toggleKudos);
   const deleteWorkout = useAppStore((s) => s.deleteWorkout);
+  const openPublicProfile = useAppStore((s) => s.openPublicProfile);
   const currentProfile = useAppStore((s) => s.getCurrentProfile());
 
   const author = profiles.find((p) => p.id === workout.user_id) ?? {
@@ -116,7 +117,11 @@ export function WorkoutCard({
     <Card className="p-4 transition-colors hover:border-ink-muted/35">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={() => openPublicProfile(workout.user_id)}
+          className="flex items-center gap-3 min-w-0 text-left hover:opacity-85 transition-opacity"
+        >
           <Avatar name={author.display_name} src={author.avatar_url} size="md" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
@@ -145,7 +150,7 @@ export function WorkoutCard({
               )}
             </div>
           </div>
-        </div>
+        </button>
 
         {workout.pr_count > 0 && (
           <Badge variant="pr" className="shrink-0 py-1 px-2.5">

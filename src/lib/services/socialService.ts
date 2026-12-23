@@ -28,13 +28,18 @@ export async function updateProfileRemote(
   return { ok: !error, error: error?.message };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function toggleFollowRemote(
   followerId: string,
   followingId: string,
   shouldFollow: boolean
 ): Promise<{ ok: boolean; error?: string }> {
   const supabase = createClient();
-  if (!supabase) return { ok: true };
+  // Keep seeded/demo non-UUID profiles local-only so Postgres UUID validation never rolls back follows
+  if (!supabase || !UUID_RE.test(followerId) || !UUID_RE.test(followingId)) {
+    return { ok: true };
+  }
 
   if (shouldFollow) {
     const { error } = await supabase

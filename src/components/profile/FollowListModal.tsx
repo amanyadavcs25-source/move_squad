@@ -18,6 +18,7 @@ export function FollowListModal({
   const profiles = useAppStore((s) => s.profiles);
   const follows = useAppStore((s) => s.follows);
   const toggleFollow = useAppStore((s) => s.toggleFollow);
+  const openPublicProfile = useAppStore((s) => s.openPublicProfile);
 
   const myFollowing = useMemo(() => follows[currentUserId] ?? [], [follows, currentUserId]);
   const myFollowers = useMemo(
@@ -97,7 +98,11 @@ export function FollowListModal({
                   key={athlete.id}
                   className="flex items-center justify-between gap-3 px-4 py-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => openPublicProfile(athlete.id)}
+                    className="flex items-center gap-3 min-w-0 text-left hover:opacity-85 transition-opacity"
+                  >
                     <Avatar name={athlete.display_name} src={athlete.avatar_url} size="md" />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-ink truncate">
@@ -107,7 +112,7 @@ export function FollowListModal({
                         @{athlete.username} · {athlete.primary_focus}
                       </p>
                     </div>
-                  </div>
+                  </button>
                   {!isSelf && (
                     <Button
                       variant={isFollowing ? 'secondary' : 'primary'}
