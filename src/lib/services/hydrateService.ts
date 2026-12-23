@@ -1,5 +1,12 @@
 import { createClient } from '@/lib/supabase/client';
-import type { Profile } from '@/types/database';
+import type {
+  Profile,
+  Workout,
+  WorkoutExercise,
+  WorkoutSet,
+  WorkoutType,
+  WorkoutVisibility,
+} from '@/types/database';
 
 /**
  * Fetches live public profiles from Supabase so real testers discover each other
@@ -35,7 +42,7 @@ export async function fetchUserFollowsRemote(userId: string): Promise<string[]> 
 /**
  * Fetches recent visible workouts from Supabase so multi-user feeds stay fresh.
  */
-export async function fetchRecentWorkoutsRemote(): Promise<import('@/types/database').Workout[]> {
+export async function fetchRecentWorkoutsRemote(): Promise<Workout[]> {
   const supabase = createClient();
   if (!supabase) return [];
 
@@ -60,16 +67,15 @@ export async function fetchRecentWorkoutsRemote(): Promise<import('@/types/datab
 
   return data.map((row: Record<string, unknown>) => {
     const rawExercises = Array.isArray(row.workout_exercises) ? row.workout_exercises : [];
-    const exercises = rawExercises
+    const exercises: WorkoutExercise[] = rawExercises
       .map((ex: Record<string, unknown>) => ({
         id: String(ex.id),
         exercise_id: String(ex.exercise_id),
         order_index: Number(ex.order_index ?? 0),
         notes: typeof ex.notes === 'string' ? ex.notes : undefined,
         sets: Array.isArray(ex.workout_sets)
-          ? (ex.workout_sets as Record<string, unknown>[]).sort(
-              (a, b) => Number(a.set_number ?? 0) - Number(b.set_number ?? 0)
-            )
+          ? ((ex.workout_sets as Record<string, unknown>[])
+              .sort((a, b) => Number(a.set_number ?? 0) - Number(b.set_number ?? 0)) as unknown as WorkoutSet[])
           : [],
       }))
       .sort((a, b) => a.order_index - b.order_index);
@@ -80,10 +86,10 @@ export async function fetchRecentWorkoutsRemote(): Promise<import('@/types/datab
       user_id: String(row.user_id),
       routine_id: row.routine_id ? String(row.routine_id) : null,
       club_id: row.club_id ? String(row.club_id) : null,
-      workout_type: (row.workout_type as import('@/types/database').Workout['workout_type']) ?? 'strength',
+      workout_type: (row.workout_type as WorkoutType) ?? 'strength',
       title: String(row.title ?? 'Workout'),
       caption: String(row.caption ?? ''),
-      visibility: (row.visibility as import('@/types/database').Workout['visibility']) ?? 'public',
+      visibility: (row.visibility as WorkoutVisibility) ?? 'public',
       started_at: String(row.started_at),
       ended_at: row.ended_at ? String(row.ended_at) : null,
       duration_seconds: Number(row.duration_seconds ?? 0),
@@ -103,7 +109,7 @@ export async function fetchRecentWorkoutsRemote(): Promise<import('@/types/datab
       photo_urls: Array.isArray(row.photo_urls) ? (row.photo_urls as string[]) : [],
       kudos_count: Number(row.kudos_count ?? 0),
       comments_count: Number(row.comments_count ?? 0),
-      exercises: exercises as import('@/types/database').WorkoutExercise[],
+      exercises,
       sync_status: 'synced' as const,
     };
   });
