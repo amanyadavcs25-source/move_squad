@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
 
@@ -59,13 +60,15 @@ export function AuthSessionSync() {
 
     void syncUser();
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) {
-        clearAuthenticatedUser();
-        return;
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_event: AuthChangeEvent, session: Session | null) => {
+        if (!session?.user) {
+          clearAuthenticatedUser();
+          return;
+        }
+        void syncUser();
       }
-      void syncUser();
-    });
+    );
 
     return () => {
       cancelled = true;
