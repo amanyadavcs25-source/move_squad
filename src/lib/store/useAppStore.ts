@@ -80,6 +80,8 @@ interface AppState {
   demoMode: boolean;
 
   // Auth & profiles
+  authChecked: boolean;
+  demoPreviewAllowed: boolean;
   authUser: {
     id: string;
     email: string | null;
@@ -129,6 +131,8 @@ interface AppState {
     gps_privacy_radius_m?: number;
   }) => void;
   clearAuthenticatedUser: () => void;
+  setAuthChecked: (checked: boolean) => void;
+  setDemoPreviewAllowed: (allowed: boolean) => void;
   updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'location' | 'primary_focus' | 'preferred_unit' | 'default_visibility' | 'default_rest_seconds' | 'gps_privacy_enabled' | 'gps_privacy_radius_m'>>) => void;
   toggleUnitSystem: () => void;
 
@@ -228,6 +232,8 @@ export const useAppStore = create<AppState>()(
       isOnline: true,
       demoMode: true,
 
+      authChecked: false,
+      demoPreviewAllowed: false,
       authUser: null,
       currentUserId: CURRENT_USER_ID,
       profiles: SEED_PROFILES,
@@ -307,6 +313,8 @@ export const useAppStore = create<AppState>()(
 
           return {
             demoMode: false,
+            authChecked: true,
+            demoPreviewAllowed: false,
             authUser: {
               id: user.id,
               email: user.email,
@@ -328,7 +336,11 @@ export const useAppStore = create<AppState>()(
           demoMode: true,
           authUser: null,
           currentUserId: CURRENT_USER_ID,
+          authChecked: true,
         }),
+
+      setAuthChecked: (checked) => set({ authChecked: checked }),
+      setDemoPreviewAllowed: (allowed) => set({ demoPreviewAllowed: allowed }),
 
       updateProfile: (patch) =>
         set((s) => ({

@@ -24,6 +24,7 @@ export function TopBar() {
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const activeWorkout = useAppStore((s) => s.activeWorkout);
+  const authUser = useAppStore((s) => s.authUser);
   const profile = useAppStore((s) => s.getCurrentProfile());
   const toggleUnitSystem = useAppStore((s) => s.toggleUnitSystem);
   const notifications = useAppStore((s) => s.notifications);
@@ -72,6 +73,15 @@ export function TopBar() {
             >
               <ShieldCheck className="h-3 w-3" />
               Demo Mode
+            </Link>
+          )}
+
+          {isSupabaseConfigured && !authUser && (
+            <Link
+              href="/auth"
+              className="inline-flex items-center rounded-lg bg-accent px-2.5 h-8 text-[11px] font-bold text-white hover:bg-accent-hover transition-colors"
+            >
+              Sign In
             </Link>
           )}
 

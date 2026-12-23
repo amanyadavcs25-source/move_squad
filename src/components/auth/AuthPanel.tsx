@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Flame, Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { useAppStore } from '@/lib/store/useAppStore';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 
 export function AuthPanel() {
   const router = useRouter();
+  const setDemoPreviewAllowed = useAppStore((s) => s.setDemoPreviewAllowed);
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -222,10 +224,13 @@ export function AuthPanel() {
             {mode === 'signin' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
           </button>
           <button
-            onClick={() => router.push('/')}
+            onClick={() => {
+              setDemoPreviewAllowed(true);
+              router.push('/');
+            }}
             className="font-bold text-accent hover:underline"
           >
-            Enter Demo →
+            Preview Demo →
           </button>
         </div>
       </Card>

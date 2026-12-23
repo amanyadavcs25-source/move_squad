@@ -8,10 +8,14 @@ import { useAppStore } from '@/lib/store/useAppStore';
 export function AuthSessionSync() {
   const setAuthenticatedUser = useAppStore((s) => s.setAuthenticatedUser);
   const clearAuthenticatedUser = useAppStore((s) => s.clearAuthenticatedUser);
+  const setAuthChecked = useAppStore((s) => s.setAuthChecked);
 
   useEffect(() => {
     const supabase = createClient();
-    if (!supabase) return;
+    if (!supabase) {
+      setAuthChecked(true);
+      return;
+    }
 
     let cancelled = false;
 
@@ -74,7 +78,7 @@ export function AuthSessionSync() {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
-  }, [setAuthenticatedUser, clearAuthenticatedUser]);
+  }, [setAuthenticatedUser, clearAuthenticatedUser, setAuthChecked]);
 
   return null;
 }

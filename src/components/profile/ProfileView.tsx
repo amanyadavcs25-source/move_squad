@@ -131,7 +131,7 @@ export function ProfileView() {
             <span className="text-ink-muted">Following</span>
           </button>
           {authUser ? (
-            <div className="ml-auto flex items-center gap-2.5">
+            <div className="ml-auto flex items-center gap-2">
               <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Live
@@ -149,7 +149,7 @@ export function ProfileView() {
                     router.push('/auth');
                   }
                 }}
-                className="inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-danger transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-danger/35 bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger hover:bg-danger/20 transition-colors"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
@@ -158,7 +158,7 @@ export function ProfileView() {
           ) : (
             <Link
               href="/auth"
-              className="ml-auto inline-flex items-center gap-1 font-semibold text-ink-muted hover:text-accent"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
             >
               <LogIn className="h-3.5 w-3.5" />
               Sign In
