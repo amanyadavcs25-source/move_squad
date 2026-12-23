@@ -1,4 +1,32 @@
 import { createClient } from '@/lib/supabase/client';
+import type { Profile } from '@/types/database';
+
+export async function updateProfileRemote(
+  userId: string,
+  patch: Partial<
+    Pick<
+      Profile,
+      | 'display_name'
+      | 'bio'
+      | 'location'
+      | 'primary_focus'
+      | 'preferred_unit'
+      | 'default_visibility'
+      | 'default_rest_seconds'
+      | 'gps_privacy_enabled'
+      | 'gps_privacy_radius_m'
+    >
+  >
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = createClient();
+  if (!supabase) return { ok: true };
+
+  const { error } = await supabase
+    .from('profiles')
+    .update(patch)
+    .eq('id', userId);
+  return { ok: !error, error: error?.message };
+}
 
 export async function toggleFollowRemote(
   followerId: string,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -74,12 +75,12 @@ export function AuthPanel() {
     }
   };
 
-  const handleOAuth = async (provider: 'google' | 'apple') => {
+  const handleOAuth = async (provider: 'google') => {
     const supabase = createClient();
     if (!supabase) {
       setStatus({
         type: 'success',
-        msg: `${provider === 'google' ? 'Google' : 'Apple'} OAuth is wired up! Configure Supabase credentials in .env.local to activate.`,
+        msg: 'Google OAuth is wired up! Configure Supabase credentials in .env.local to activate.',
       });
       return;
     }
@@ -149,13 +150,6 @@ export function AuthPanel() {
               />
             </svg>
             Continue with Google
-          </Button>
-          <Button
-            variant="secondary"
-            className="w-full"
-            onClick={() => void handleOAuth('apple')}
-          >
-            Continue with Apple
           </Button>
         </div>
 
@@ -244,6 +238,18 @@ export function AuthPanel() {
           </button>
         </div>
       </Card>
+
+      <p className="text-center text-[11px] text-ink-muted">
+        By continuing, you agree to VYRO&apos;s{' '}
+        <Link href="/terms" className="underline hover:text-accent">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link href="/privacy" className="underline hover:text-accent">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }

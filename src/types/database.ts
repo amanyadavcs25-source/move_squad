@@ -255,3 +255,20 @@ export interface ProgressPhotoEntry {
   body_weight_kg: number | null;
   notes?: string;
 }
+
+export interface LocalEvent {
+  id: string;
+  title: string;
+  sport: WorkoutType;
+  description: string;
+  venue: string;
+  city: string;
+  starts_at: string;
+  lat: number;
+  lng: number;
+  host_user_id: string;
+  club_id?: string | null;
+  max_spots: number;
+  attendee_ids: string[];
+  is_rsvped: boolean;
+}

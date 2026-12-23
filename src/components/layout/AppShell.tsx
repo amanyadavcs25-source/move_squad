@@ -7,6 +7,7 @@ import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
 import { AuthSessionSync } from '@/components/auth/AuthSessionSync';
 import { AuthPanel } from '@/components/auth/AuthPanel';
+import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
 import { VyroMark } from '@/components/ui/VyroLogo';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
@@ -56,17 +57,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [setOnline, flushPendingSyncQueue]);
 
-  const isAuthRoute = pathname.startsWith('/auth');
+  const isPublicRoute =
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/privacy') ||
+    pathname.startsWith('/terms');
   const needsSignInGate =
     mounted &&
     isSupabaseConfigured &&
     authChecked &&
     !authUser &&
     !demoPreviewAllowed &&
-    !isAuthRoute;
+    !isPublicRoute;
 
   const isCheckingAuth =
-    mounted && isSupabaseConfigured && !authChecked && !isAuthRoute;
+    mounted && isSupabaseConfigured && !authChecked && !isPublicRoute;
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
@@ -121,6 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
 
           <BottomNav />
+          <OnboardingModal />
         </>
       )}
     </div>

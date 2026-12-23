@@ -111,3 +111,21 @@ export async function syncWorkoutToSupabase(workout: Workout): Promise<{
 
   return { ok: true };
 }
+
+export async function deleteWorkoutRemote(
+  clientId: string
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = createClient();
+  if (!supabase) return { ok: true };
+
+  const { data: sessionData } = await supabase.auth.getUser();
+  const userId = sessionData.user?.id;
+  if (!userId) return { ok: false, error: 'unauthenticated' };
+
+  const { error } = await supabase
+    .from('workouts')
+    .delete()
+    .eq('user_id', userId)
+    .eq('client_id', clientId);
+  return { ok: !error, error: error?.message };
+}

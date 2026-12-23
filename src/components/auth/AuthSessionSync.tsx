@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { useAppStore } from '@/lib/store/useAppStore';
+import { fetchPublicProfilesRemote } from '@/lib/services/hydrateService';
 
 export function AuthSessionSync() {
   const setAuthenticatedUser = useAppStore((s) => s.setAuthenticatedUser);
   const clearAuthenticatedUser = useAppStore((s) => s.clearAuthenticatedUser);
   const setAuthChecked = useAppStore((s) => s.setAuthChecked);
+  const mergeRemoteProfiles = useAppStore((s) => s.mergeRemoteProfiles);
 
   useEffect(() => {
     const supabase = createClient();
@@ -60,6 +62,11 @@ export function AuthSessionSync() {
         gps_privacy_enabled: profileRow?.gps_privacy_enabled,
         gps_privacy_radius_m: profileRow?.gps_privacy_radius_m,
       });
+
+      const remoteProfiles = await fetchPublicProfilesRemote();
+      if (!cancelled && remoteProfiles.length > 0) {
+        mergeRemoteProfiles(remoteProfiles);
+      }
     };
 
     void syncUser();
@@ -78,7 +85,7 @@ export function AuthSessionSync() {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
-  }, [setAuthenticatedUser, clearAuthenticatedUser, setAuthChecked]);
+  }, [setAuthenticatedUser, clearAuthenticatedUser, setAuthChecked, mergeRemoteProfiles]);
 
   return null;
 }

@@ -12,6 +12,7 @@ import {
   Trophy,
   MessageSquare,
   UserPlus,
+  HelpCircle,
 } from 'lucide-react';
 import { VyroMark } from '@/components/ui/VyroLogo';
 import { useAppStore } from '@/lib/store/useAppStore';
@@ -163,6 +164,15 @@ export function TopBar() {
               </div>
             )}
           </div>
+
+          <Link
+            href="/help"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary hover:text-accent hover:bg-surface-elevated transition-colors"
+            aria-label="Help Center"
+            title="Help & Support"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </Link>
 
           <button
             onClick={toggleTheme}

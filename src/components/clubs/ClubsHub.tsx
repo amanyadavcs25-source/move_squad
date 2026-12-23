@@ -10,23 +10,27 @@ import {
   Flame,
   BarChart3,
   Lock,
+  ChevronRight,
 } from 'lucide-react';
-import type { Challenge, Workout } from '@/types/database';
+import type { Challenge, Club, Workout } from '@/types/database';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { WorkoutCard } from '@/components/feed/WorkoutCard';
 import { CommentsDrawer } from '@/components/feed/CommentsDrawer';
+import { EventsSection } from '@/components/events/EventsSection';
 import { formatVolume } from '@/lib/utils/format';
 import { LeaderboardModal } from './LeaderboardModal';
 import { CreateClubModal } from './CreateClubModal';
 import { CreateChallengeModal } from './CreateChallengeModal';
+import { ClubDetailModal } from './ClubDetailModal';
 import { cn } from '@/lib/utils/cn';
 
 export function ClubsHub() {
-  const [tab, setTab] = useState<'challenges' | 'clubs' | 'feed'>('challenges');
+  const [tab, setTab] = useState<'clubs' | 'challenges' | 'events' | 'feed'>('clubs');
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
+  const [selectedClubId, setSelectedClubId] = useState<string | null>(null);
   const [createClubOpen, setCreateClubOpen] = useState(false);
   const [createChallengeOpen, setCreateChallengeOpen] = useState(false);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
@@ -37,6 +41,9 @@ export function ClubsHub() {
   const toggleJoinClub = useAppStore((s) => s.toggleJoinClub);
   const toggleJoinChallenge = useAppStore((s) => s.toggleJoinChallenge);
   const unit = useAppStore((s) => s.getCurrentProfile().preferred_unit);
+
+  const selectedClub: Club | null =
+    clubs.find((c) => c.id === selectedClubId) ?? null;
 
   const joinedClubIds = useMemo(
     () => new Set(clubs.filter((c) => c.is_joined).map((c) => c.id)),
@@ -66,39 +73,42 @@ export function ClubsHub() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-ink">
-            Clubs & Challenges
+            Clubs & Community
           </h1>
           <p className="mt-0.5 text-sm text-ink-muted">
-            Compete on live monthly leaderboards and train with your crew.
+            Tap any club for leaderboards, member tags & nearby events.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() =>
-            tab === 'clubs' ? setCreateClubOpen(true) : setCreateChallengeOpen(true)
-          }
-        >
-          <Plus className="h-3.5 w-3.5" />
-          {tab === 'clubs' ? 'Club' : 'Challenge'}
-        </Button>
+        {(tab === 'clubs' || tab === 'challenges') && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() =>
+              tab === 'clubs' ? setCreateClubOpen(true) : setCreateChallengeOpen(true)
+            }
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {tab === 'clubs' ? 'Club' : 'Challenge'}
+          </Button>
+        )}
       </div>
 
       {/* Segmented Hub Navigation */}
-      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-surface p-1">
         {(
           [
-            { id: 'challenges', label: 'Challenges' },
             { id: 'clubs', label: 'Clubs' },
-            { id: 'feed', label: 'Club Feed' },
+            { id: 'challenges', label: 'Challenges' },
+            { id: 'events', label: 'Events' },
+            { id: 'feed', label: 'Feed' },
           ] as const
         ).map((item) => (
           <button
             key={item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              'flex-1 rounded-lg py-2 text-xs font-bold transition-all',
+              'rounded-lg py-2 text-xs font-bold transition-all',
               tab === item.id
                 ? 'bg-surface-elevated text-ink shadow-sm border border-line'
                 : 'text-ink-muted hover:text-ink'
@@ -108,6 +118,71 @@ export function ClubsHub() {
           </button>
         ))}
       </div>
+
+      {/* CLUBS TAB — Fully clickable cards opening ClubDetailModal */}
+      {tab === 'clubs' && (
+        <div className="space-y-3">
+          {clubs.map((club) => (
+            <Card
+              key={club.id}
+              className="p-4 cursor-pointer hover:border-accent/45 transition-all"
+            >
+              <div
+                onClick={() => setSelectedClubId(club.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setSelectedClubId(club.id);
+                }}
+                className="flex items-start justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent border border-accent/30">
+                    <Flame className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-extrabold text-ink truncate">
+                        {club.name}
+                      </h3>
+                      {club.is_private && (
+                        <Lock className="h-3 w-3 text-ink-muted shrink-0" />
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
+                      {club.description}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3 w-3" />
+                        {club.member_count} members
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        {club.location}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 text-accent font-bold">
+                        Leaderboard <ChevronRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <Button
+                  variant={club.is_joined ? 'secondary' : 'primary'}
+                  size="sm"
+                  className="shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleJoinClub(club.id);
+                  }}
+                >
+                  {club.is_joined ? 'Joined' : 'Join'}
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* CHALLENGES TAB */}
       {tab === 'challenges' && (
@@ -164,7 +239,7 @@ export function ClubsHub() {
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${pct}%`,
-                        backgroundColor: done ? '#F5B942' : ch.badge_color,
+                        backgroundColor: done ? '#B9F36B' : ch.badge_color,
                       }}
                     />
                   </div>
@@ -185,51 +260,8 @@ export function ClubsHub() {
         </div>
       )}
 
-      {/* CLUBS TAB */}
-      {tab === 'clubs' && (
-        <div className="space-y-3">
-          {clubs.map((club) => (
-            <Card key={club.id} className="p-4 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent border border-accent/30">
-                  <Flame className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-extrabold text-ink truncate">
-                      {club.name}
-                    </h3>
-                    {club.is_private && (
-                      <Lock className="h-3 w-3 text-ink-muted shrink-0" />
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
-                    {club.description}
-                  </p>
-                  <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="h-3 w-3" />
-                      {club.member_count} members
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
-                      {club.location}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <Button
-                variant={club.is_joined ? 'secondary' : 'primary'}
-                size="sm"
-                className="shrink-0"
-                onClick={() => toggleJoinClub(club.id)}
-              >
-                {club.is_joined ? 'Joined' : 'Join'}
-              </Button>
-            </Card>
-          ))}
-        </div>
-      )}
+      {/* NEARBY PHYSICAL EVENTS TAB */}
+      {tab === 'events' && <EventsSection />}
 
       {/* CLUB FEED TAB */}
       {tab === 'feed' && (
@@ -254,6 +286,14 @@ export function ClubsHub() {
         </div>
       )}
 
+      <ClubDetailModal
+        club={selectedClub}
+        onClose={() => setSelectedClubId(null)}
+        onOpenComments={(w) => {
+          setSelectedClubId(null);
+          setSelectedWorkoutId(w.id);
+        }}
+      />
       <LeaderboardModal
         challenge={selectedChallenge}
         onClose={() => setSelectedChallenge(null)}

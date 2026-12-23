@@ -7,6 +7,7 @@ import { useAppStore } from '@/lib/store/useAppStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { formatVolume } from '@/lib/utils/format';
+import { computePerformanceTags } from '@/lib/utils/performanceTags';
 import { cn } from '@/lib/utils/cn';
 
 export function LeaderboardModal({
@@ -18,6 +19,7 @@ export function LeaderboardModal({
 }) {
   const leaderboard = useAppStore((s) => s.leaderboard);
   const profiles = useAppStore((s) => s.profiles);
+  const personalRecords = useAppStore((s) => s.personalRecords);
   const currentUserId = useAppStore((s) => s.currentUserId);
   const unit = useAppStore((s) => s.getCurrentProfile().preferred_unit);
 
@@ -76,11 +78,18 @@ export function LeaderboardModal({
         <div className="flex-1 overflow-y-auto divide-y divide-line">
           {ranked.map((row, idx) => {
             const rank = idx + 1;
-            const athlete = profiles.find((p) => p.id === row.user_id) ?? {
+            const athleteProfile = profiles.find((p) => p.id === row.user_id);
+            const athlete = athleteProfile ?? {
               display_name: 'Athlete',
               username: 'athlete',
               avatar_url: null,
             };
+            const topTag = athleteProfile
+              ? computePerformanceTags(
+                  athleteProfile,
+                  personalRecords.filter((pr) => pr.user_id === athleteProfile.id).length
+                )[0]
+              : null;
             const isMe = row.user_id === currentUserId;
             const pct = Math.min(100, Math.round((row.value / challenge.target_value) * 100));
 
@@ -117,6 +126,16 @@ export function LeaderboardModal({
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-bold text-ink truncate">
                       {athlete.display_name} {isMe && <span className="text-accent">(You)</span>}
+                      {topTag && (
+                        <span
+                          className={cn(
+                            'ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-bold align-middle',
+                            topTag.className
+                          )}
+                        >
+                          {topTag.label}
+                        </span>
+                      )}
                     </p>
                     <span className="font-mono text-xs font-black tabular-nums text-ink shrink-0">
                       {formatMetric(row.value)}

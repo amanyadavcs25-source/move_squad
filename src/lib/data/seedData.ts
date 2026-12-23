@@ -6,6 +6,7 @@ import type {
   Club,
   Comment,
   Exercise,
+  LocalEvent,
   PersonalRecord,
   Profile,
   Routine,
@@ -836,5 +837,84 @@ export const SEED_NOTIFICATIONS: AppNotification[] = [
     target_url: '/clubs',
     is_read: false,
     created_at: hoursAgo(40),
+  },
+];
+
+export const SEED_CLUB_MEMBERS: Record<string, string[]> = {
+  clb_1: ['usr_elena', 'usr_marcus', 'usr_priya'],
+  clb_2: ['usr_elena', 'usr_marcus', 'usr_devon', 'usr_priya'],
+  clb_3: ['usr_devon', 'usr_priya'],
+};
+
+const daysFromNow = (d: number, hour = 7) => {
+  const dt = new Date(Date.now() + d * 24 * 3600 * 1000);
+  dt.setHours(hour, 0, 0, 0);
+  return dt.toISOString();
+};
+
+export const SEED_EVENTS: LocalEvent[] = [
+  {
+    id: 'evt_1',
+    title: 'Saturday 6AM Barbell Social',
+    sport: 'strength',
+    description: 'Open squat & bench session with live spotters, form checks, and post-lift espresso.',
+    venue: 'Iron Vault Gym',
+    city: 'Austin, TX',
+    starts_at: daysFromNow(2, 6),
+    lat: 30.2672,
+    lng: -97.7431,
+    host_user_id: 'usr_marcus',
+    club_id: 'clb_1',
+    max_spots: 24,
+    attendee_ids: ['usr_marcus', 'usr_elena', 'usr_priya'],
+    is_rsvped: true,
+  },
+  {
+    id: 'evt_2',
+    title: 'Riverfront 5K Tempo Crew',
+    sport: 'run',
+    description: 'All-pace community run along the water trail. Pacing groups at 4:30, 5:15, and 6:00 /km.',
+    venue: 'Trailhead Pavilion',
+    city: 'Austin, TX',
+    starts_at: daysFromNow(4, 7),
+    lat: 30.2586,
+    lng: -97.7525,
+    host_user_id: 'usr_elena',
+    club_id: 'clb_1',
+    max_spots: 40,
+    attendee_ids: ['usr_elena', 'usr_priya'],
+    is_rsvped: false,
+  },
+  {
+    id: 'evt_3',
+    title: 'Mock Powerlifting Meet (S/B/D)',
+    sport: 'strength',
+    description: 'Friendly judged mock meet with real commands, chalk, and PR celebration board.',
+    venue: 'Northside Strength Lab',
+    city: 'Denver, CO',
+    starts_at: daysFromNow(9, 9),
+    lat: 39.7392,
+    lng: -104.9903,
+    host_user_id: 'usr_elena',
+    club_id: 'clb_2',
+    max_spots: 30,
+    attendee_ids: ['usr_elena', 'usr_devon'],
+    is_rsvped: false,
+  },
+  {
+    id: 'evt_4',
+    title: 'Hybrid Turf & Kettlebell Grind',
+    sport: 'hybrid',
+    description: '45-minute partner conditioning: sled pushes, farmer carries, and Zone 2 intervals.',
+    venue: 'Millennium Park Field',
+    city: 'Chicago, IL',
+    starts_at: daysFromNow(6, 8),
+    lat: 41.8826,
+    lng: -87.6226,
+    host_user_id: 'usr_devon',
+    club_id: 'clb_3',
+    max_spots: 20,
+    attendee_ids: ['usr_devon'],
+    is_rsvped: false,
   },
 ];

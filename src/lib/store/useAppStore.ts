@@ -13,6 +13,7 @@ import type {
   EquipmentType,
   Exercise,
   GpsTrackPoint,
+  LocalEvent,
   MuscleGroup,
   PersonalRecord,
   PreviousSetPerformance,
@@ -32,7 +33,9 @@ import {
   SEED_BODY_METRICS,
   SEED_CHALLENGES,
   SEED_CLUBS,
+  SEED_CLUB_MEMBERS,
   SEED_COMMENTS,
+  SEED_EVENTS,
   SEED_EXERCISES,
   SEED_FOLLOWS,
   SEED_KUDOS_USER_LIKED,
@@ -50,9 +53,9 @@ import {
   generateId,
   summarizeWorkoutTotals,
 } from '@/lib/utils/fitness';
-import { syncWorkoutToSupabase } from '@/lib/services/workoutService';
+import { deleteWorkoutRemote, syncWorkoutToSupabase } from '@/lib/services/workoutService';
 import { postCommentRemote, toggleKudosRemote } from '@/lib/services/feedService';
-import { toggleFollowRemote } from '@/lib/services/socialService';
+import { toggleFollowRemote, updateProfileRemote } from '@/lib/services/socialService';
 import { createCustomExerciseRemote } from '@/lib/services/exerciseService';
 import { createChallengeRemote, createClubRemote } from '@/lib/services/communityService';
 
@@ -78,6 +81,8 @@ interface AppState {
   theme: 'dark' | 'light';
   isOnline: boolean;
   demoMode: boolean;
+  weeklyGoal: number;
+  hasCompletedOnboarding: boolean;
 
   // Auth & profiles
   authChecked: boolean;
@@ -100,6 +105,8 @@ interface AppState {
   comments: Comment[];
   personalRecords: PersonalRecord[];
   clubs: Club[];
+  clubMembers: Record<string, string[]>;
+  events: LocalEvent[];
   challenges: Challenge[];
   leaderboard: ChallengeLeaderboardEntry[];
   notifications: AppNotification[];
@@ -133,6 +140,9 @@ interface AppState {
   clearAuthenticatedUser: () => void;
   setAuthChecked: (checked: boolean) => void;
   setDemoPreviewAllowed: (allowed: boolean) => void;
+  setWeeklyGoal: (goal: number) => void;
+  completeOnboarding: () => void;
+  mergeRemoteProfiles: (remoteProfiles: Profile[]) => void;
   updateProfile: (patch: Partial<Pick<Profile, 'display_name' | 'bio' | 'location' | 'primary_focus' | 'preferred_unit' | 'default_visibility' | 'default_rest_seconds' | 'gps_privacy_enabled' | 'gps_privacy_radius_m'>>) => void;
   toggleUnitSystem: () => void;
 
@@ -140,6 +150,7 @@ interface AppState {
   toggleFollow: (targetUserId: string) => void;
   toggleKudos: (workoutId: string) => void;
   addComment: (workoutId: string, body: string, parentCommentId?: string | null) => void;
+  deleteWorkout: (workoutId: string) => void;
 
   // Actions — Clubs, Challenges & Notifications
   toggleJoinClub: (clubId: string) => void;
@@ -160,6 +171,20 @@ interface AppState {
     ends_at: string;
   }) => Challenge;
   markNotificationsRead: () => void;
+  toggleRsvpEvent: (eventId: string) => void;
+  createEvent: (input: {
+    title: string;
+    sport: WorkoutType;
+    description: string;
+    venue: string;
+    city: string;
+    starts_at: string;
+    max_spots: number;
+    lat?: number;
+    lng?: number;
+    club_id?: string | null;
+  }) => LocalEvent;
+  resetDemoData: () => void;
 
   // Actions — Exercises & Routines
   addCustomExercise: (input: {
@@ -231,6 +256,8 @@ export const useAppStore = create<AppState>()(
       theme: 'dark',
       isOnline: true,
       demoMode: true,
+      weeklyGoal: 4,
+      hasCompletedOnboarding: false,
 
       authChecked: false,
       demoPreviewAllowed: false,
@@ -246,6 +273,8 @@ export const useAppStore = create<AppState>()(
       comments: SEED_COMMENTS,
       personalRecords: SEED_PERSONAL_RECORDS,
       clubs: SEED_CLUBS,
+      clubMembers: SEED_CLUB_MEMBERS,
+      events: SEED_EVENTS,
       challenges: SEED_CHALLENGES,
       leaderboard: SEED_LEADERBOARD,
       notifications: SEED_NOTIFICATIONS,
@@ -341,13 +370,28 @@ export const useAppStore = create<AppState>()(
 
       setAuthChecked: (checked) => set({ authChecked: checked }),
       setDemoPreviewAllowed: (allowed) => set({ demoPreviewAllowed: allowed }),
+      setWeeklyGoal: (goal) => set({ weeklyGoal: Math.min(7, Math.max(1, goal)) }),
+      completeOnboarding: () => set({ hasCompletedOnboarding: true }),
+      mergeRemoteProfiles: (remoteProfiles) =>
+        set((s) => {
+          if (remoteProfiles.length === 0) return s;
+          const byId = new Map<string, Profile>();
+          for (const p of s.profiles) byId.set(p.id, p);
+          for (const rp of remoteProfiles) byId.set(rp.id, rp);
+          return { profiles: Array.from(byId.values()) };
+        }),
 
-      updateProfile: (patch) =>
+      updateProfile: (patch) => {
+        const { authUser, currentUserId } = get();
         set((s) => ({
           profiles: s.profiles.map((p) =>
             p.id === s.currentUserId ? { ...p, ...patch } : p
           ),
-        })),
+        }));
+        if (authUser && authUser.id === currentUserId) {
+          void updateProfileRemote(authUser.id, patch);
+        }
+      },
 
       toggleUnitSystem: () => {
         const current = get().getCurrentProfile();
@@ -447,18 +491,58 @@ export const useAppStore = create<AppState>()(
         });
       },
 
-      toggleJoinClub: (clubId) =>
+      deleteWorkout: (workoutId) => {
+        const { workouts, currentUserId, authUser } = get();
+        const target = workouts.find((w) => w.id === workoutId && w.user_id === currentUserId);
+        if (!target) return;
+
         set((s) => ({
-          clubs: s.clubs.map((c) =>
-            c.id === clubId
+          workouts: s.workouts.filter((w) => w.id !== workoutId),
+          comments: s.comments.filter((c) => c.workout_id !== workoutId),
+          likedWorkoutIds: s.likedWorkoutIds.filter((id) => id !== workoutId),
+          pendingSyncIds: s.pendingSyncIds.filter((id) => id !== workoutId),
+          profiles: s.profiles.map((p) =>
+            p.id === currentUserId
               ? {
-                  ...c,
-                  is_joined: !c.is_joined,
-                  member_count: Math.max(0, c.member_count + (c.is_joined ? -1 : 1)),
+                  ...p,
+                  total_workouts: Math.max(0, p.total_workouts - 1),
+                  total_volume_kg: Math.max(0, p.total_volume_kg - target.total_volume_kg),
+                  total_distance_m: Math.max(0, p.total_distance_m - target.distance_meters),
                 }
-              : c
+              : p
           ),
-        })),
+        }));
+
+        if (authUser && authUser.id === currentUserId) {
+          void deleteWorkoutRemote(target.client_id);
+        }
+      },
+
+      toggleJoinClub: (clubId) =>
+        set((s) => {
+          const members = s.clubMembers[clubId] ?? [];
+          const isMember = s.clubs.find((c) => c.id === clubId)?.is_joined ?? false;
+          const nextMembers = isMember
+            ? members.filter((id) => id !== s.currentUserId)
+            : members.includes(s.currentUserId)
+            ? members
+            : [...members, s.currentUserId];
+          return {
+            clubs: s.clubs.map((c) =>
+              c.id === clubId
+                ? {
+                    ...c,
+                    is_joined: !c.is_joined,
+                    member_count: Math.max(0, c.member_count + (c.is_joined ? -1 : 1)),
+                  }
+                : c
+            ),
+            clubMembers: {
+              ...s.clubMembers,
+              [clubId]: nextMembers,
+            },
+          };
+        }),
 
       toggleJoinChallenge: (challengeId) =>
         set((s) => ({
@@ -492,7 +576,10 @@ export const useAppStore = create<AppState>()(
           member_count: 1,
           is_joined: true,
         };
-        set((s) => ({ clubs: [newClub, ...s.clubs] }));
+        set((s) => ({
+          clubs: [newClub, ...s.clubs],
+          clubMembers: { ...s.clubMembers, [newClub.id]: [s.currentUserId] },
+        }));
         void createClubRemote(newClub, get().currentUserId);
         return newClub;
       },
@@ -528,6 +615,63 @@ export const useAppStore = create<AppState>()(
       markNotificationsRead: () =>
         set((s) => ({
           notifications: s.notifications.map((n) => ({ ...n, is_read: true })),
+        })),
+
+      toggleRsvpEvent: (eventId) =>
+        set((s) => ({
+          events: s.events.map((ev) => {
+            if (ev.id !== eventId) return ev;
+            const going = !ev.is_rsvped;
+            const attendees = going
+              ? ev.attendee_ids.includes(s.currentUserId)
+                ? ev.attendee_ids
+                : [...ev.attendee_ids, s.currentUserId]
+              : ev.attendee_ids.filter((id) => id !== s.currentUserId);
+            return { ...ev, is_rsvped: going, attendee_ids: attendees };
+          }),
+        })),
+
+      createEvent: (input) => {
+        const newEvent: LocalEvent = {
+          id: generateId('evt'),
+          title: input.title.trim(),
+          sport: input.sport,
+          description: input.description.trim(),
+          venue: input.venue.trim(),
+          city: input.city.trim(),
+          starts_at: input.starts_at,
+          lat: input.lat ?? 30.2672,
+          lng: input.lng ?? -97.7431,
+          host_user_id: get().currentUserId,
+          club_id: input.club_id ?? null,
+          max_spots: Math.max(2, input.max_spots || 20),
+          attendee_ids: [get().currentUserId],
+          is_rsvped: true,
+        };
+        set((s) => ({ events: [newEvent, ...s.events] }));
+        return newEvent;
+      },
+
+      resetDemoData: () =>
+        set((s) => ({
+          profiles: s.authUser ? s.profiles : SEED_PROFILES,
+          follows: SEED_FOLLOWS,
+          exercises: SEED_EXERCISES,
+          routines: SEED_ROUTINES,
+          workouts: SEED_WORKOUTS,
+          likedWorkoutIds: SEED_KUDOS_USER_LIKED,
+          comments: SEED_COMMENTS,
+          personalRecords: SEED_PERSONAL_RECORDS,
+          clubs: SEED_CLUBS,
+          clubMembers: SEED_CLUB_MEMBERS,
+          events: SEED_EVENTS,
+          challenges: SEED_CHALLENGES,
+          leaderboard: SEED_LEADERBOARD,
+          notifications: SEED_NOTIFICATIONS,
+          bodyMetrics: SEED_BODY_METRICS,
+          progressPhotos: [],
+          activeWorkout: null,
+          pendingSyncIds: [],
         })),
 
       addCustomExercise: (input) => {
@@ -1215,7 +1359,7 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'vyro-storage-v4',
+      name: 'vyro-storage-v5',
       storage: createJSONStorage(() =>
         typeof window !== 'undefined'
           ? window.localStorage
@@ -1227,6 +1371,8 @@ export const useAppStore = create<AppState>()(
       ),
       partialize: (state) => ({
         theme: state.theme,
+        weeklyGoal: state.weeklyGoal,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
         profiles: state.profiles,
         follows: state.follows,
         exercises: state.exercises,
@@ -1236,6 +1382,8 @@ export const useAppStore = create<AppState>()(
         comments: state.comments,
         personalRecords: state.personalRecords,
         clubs: state.clubs,
+        clubMembers: state.clubMembers,
+        events: state.events,
         challenges: state.challenges,
         leaderboard: state.leaderboard,
         notifications: state.notifications,

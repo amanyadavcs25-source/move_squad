@@ -16,6 +16,7 @@ import {
   Navigation,
   Mountain,
   Gauge,
+  Trash2,
 } from 'lucide-react';
 import type { Workout } from '@/types/database';
 import { useAppStore } from '@/lib/store/useAppStore';
@@ -41,9 +42,11 @@ const VISIBILITY_META = {
 export function WorkoutCard({
   workout,
   onOpenComments,
+  onOpenShare,
 }: {
   workout: Workout;
   onOpenComments: (workout: Workout) => void;
+  onOpenShare?: (workout: Workout) => void;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -51,6 +54,7 @@ export function WorkoutCard({
   const exercises = useAppStore((s) => s.exercises);
   const likedWorkoutIds = useAppStore((s) => s.likedWorkoutIds);
   const toggleKudos = useAppStore((s) => s.toggleKudos);
+  const deleteWorkout = useAppStore((s) => s.deleteWorkout);
   const currentProfile = useAppStore((s) => s.getCurrentProfile());
 
   const author = profiles.find((p) => p.id === workout.user_id) ?? {
@@ -310,22 +314,39 @@ export function WorkoutCard({
           </button>
         </div>
 
-        <button
-          onClick={() => void handleShare()}
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-success" />
-              <span className="text-success">Copied</span>
-            </>
-          ) : (
-            <>
-              <Share2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Share</span>
-            </>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => (onOpenShare ? onOpenShare(workout) : void handleShare())}
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted hover:text-accent hover:bg-surface-elevated transition-colors"
+            title="Create shareable card"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-success" />
+                <span className="text-success">Copied</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Share</span>
+              </>
+            )}
+          </button>
+          {isOwner && (
+            <button
+              onClick={() => {
+                if (confirm(`Delete "${workout.title}"? This cannot be undone.`)) {
+                  deleteWorkout(workout.id);
+                }
+              }}
+              className="inline-flex items-center justify-center rounded-xl p-1.5 text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors"
+              aria-label="Delete workout"
+              title="Delete workout"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
           )}
-        </button>
+        </div>
       </div>
     </Card>
   );

@@ -14,9 +14,13 @@ import {
   LogOut,
   Award,
   CheckCircle2,
+  HelpCircle,
+  Download,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { computePerformanceTags } from '@/lib/utils/performanceTags';
+import { cn } from '@/lib/utils/cn';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -39,7 +43,27 @@ export function ProfileView() {
   const exercises = useAppStore((s) => s.exercises);
   const personalRecords = useAppStore((s) => s.personalRecords);
   const challenges = useAppStore((s) => s.challenges);
+  const workouts = useAppStore((s) => s.workouts);
+  const bodyMetrics = useAppStore((s) => s.bodyMetrics);
   const updateProfile = useAppStore((s) => s.updateProfile);
+
+  const handleExportData = () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      app: 'VYRO',
+      profile,
+      workouts: workouts.filter((w) => w.user_id === profile.id),
+      personal_records: myPRs,
+      body_metrics: bodyMetrics,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vyro-backup-${profile.username}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const unit = profile.preferred_unit;
   const followingCount = (follows[profile.id] ?? []).length;
@@ -62,6 +86,11 @@ export function ProfileView() {
     [challenges]
   );
 
+  const performanceTags = useMemo(
+    () => computePerformanceTags(profile, myPRs.length),
+    [profile, myPRs.length]
+  );
+
   return (
     <div className="space-y-4">
       {/* Header Card */}
@@ -76,6 +105,17 @@ export function ProfileView() {
               <p className="text-xs font-medium text-ink-muted">@{profile.username}</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <Badge variant="accent">{profile.primary_focus}</Badge>
+                {performanceTags.slice(0, 2).map((tag) => (
+                  <span
+                    key={tag.id}
+                    className={cn(
+                      'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                      tag.className
+                    )}
+                  >
+                    {tag.label}
+                  </span>
+                ))}
                 {profile.location && (
                   <span className="inline-flex items-center gap-0.5 text-[11px] text-ink-muted">
                     <MapPin className="h-3 w-3" />
@@ -87,6 +127,14 @@ export function ProfileView() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <Link
+              href="/help"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-elevated text-ink border border-line hover:border-accent/45 transition-colors"
+              aria-label="Help Center"
+              title="Help Center"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </Link>
             <Button
               variant="secondary"
               size="icon"
@@ -202,11 +250,67 @@ export function ProfileView() {
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-accent" />
             <h2 className="text-sm font-extrabold text-ink">
-              Privacy & Training Defaults
+              Profile, Privacy & Training Defaults
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">
+                Display Name
+              </label>
+              <input
+                type="text"
+                value={profile.display_name}
+                onChange={(e) => updateProfile({ display_name: e.target.value })}
+                className="w-full h-9 rounded-xl border border-line bg-canvas px-2.5 text-ink font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">
+                Training Focus
+              </label>
+              <select
+                value={profile.primary_focus}
+                onChange={(e) => updateProfile({ primary_focus: e.target.value })}
+                className="w-full h-9 rounded-xl border border-line bg-canvas px-2.5 text-ink font-semibold"
+              >
+                <option>Strength</option>
+                <option>Powerbuilding</option>
+                <option>Powerlifting</option>
+                <option>Hypertrophy</option>
+                <option>Hybrid Athlete</option>
+                <option>Running & Endurance</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">
+                City / Location
+              </label>
+              <input
+                type="text"
+                value={profile.location ?? ''}
+                onChange={(e) => updateProfile({ location: e.target.value })}
+                placeholder="e.g., Mumbai, IN"
+                className="w-full h-9 rounded-xl border border-line bg-canvas px-2.5 text-ink"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-ink-secondary mb-1">
+                Bio
+              </label>
+              <input
+                type="text"
+                maxLength={280}
+                value={profile.bio}
+                onChange={(e) => updateProfile({ bio: e.target.value })}
+                placeholder="Your goals, split, or tagline"
+                className="w-full h-9 rounded-xl border border-line bg-canvas px-2.5 text-ink"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3 text-xs border-t border-line pt-3">
             <div>
               <label className="block font-bold text-ink-secondary mb-1">
                 Default Workout Visibility
@@ -262,6 +366,17 @@ export function ProfileView() {
               }
               className="h-4 w-4 accent-[#B9F36B]"
             />
+          </div>
+
+          <div className="flex items-center justify-between border-t border-line pt-3 gap-2">
+            <Button variant="secondary" size="sm" onClick={handleExportData}>
+              <Download className="h-3.5 w-3.5 text-accent" />
+              Export My Data (JSON)
+            </Button>
+            <div className="flex items-center gap-3 text-[11px] text-ink-muted">
+              <Link href="/privacy" className="hover:text-accent">Privacy</Link>
+              <Link href="/terms" className="hover:text-accent">Terms</Link>
+            </div>
           </div>
         </Card>
       )}

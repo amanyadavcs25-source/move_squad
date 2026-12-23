@@ -6,13 +6,17 @@ import { Dumbbell, Flame, Plus, BookOpen } from 'lucide-react';
 import { useAppStore } from '@/lib/store/useAppStore';
 import { WorkoutCard } from './WorkoutCard';
 import { CommentsDrawer } from './CommentsDrawer';
+import { ShareCardModal } from './ShareCardModal';
+import { WeeklyGoalCard } from './WeeklyGoalCard';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils/cn';
 import type { Workout } from '@/types/database';
 
 export function FeedView() {
   const [tab, setTab] = useState<'following' | 'all'>('all');
+  const [sportFilter, setSportFilter] = useState<'all' | 'strength' | 'cardio'>('all');
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
+  const [shareWorkoutId, setShareWorkoutId] = useState<string | null>(null);
 
   const workouts = useAppStore((s) => s.workouts);
   const follows = useAppStore((s) => s.follows);
@@ -35,12 +39,17 @@ export function FeedView() {
       if (w.visibility === 'followers' && !followingIds.has(w.user_id)) return false;
 
       if (tab === 'following') return followingIds.has(w.user_id);
+      const isCardio = w.workout_type === 'run' || w.workout_type === 'cycle' || w.workout_type === 'walk';
+      if (sportFilter === 'strength' && isCardio) return false;
+      if (sportFilter === 'cardio' && !isCardio) return false;
       return true;
     });
-  }, [workouts, tab, currentUserId, followingIds]);
+  }, [workouts, tab, sportFilter, currentUserId, followingIds]);
 
   const selectedWorkout: Workout | null =
     workouts.find((w) => w.id === selectedWorkoutId) ?? null;
+  const shareWorkout: Workout | null =
+    workouts.find((w) => w.id === shareWorkoutId) ?? null;
 
   return (
     <div className="space-y-4">
@@ -78,27 +87,54 @@ export function FeedView() {
         </div>
       </Card>
 
-      {/* Following / Global Segmented Toggle */}
-      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
-        {(
-          [
-            { id: 'all', label: 'Explore Feed' },
-            { id: 'following', label: 'Following' },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setTab(item.id)}
-            className={cn(
-              'flex-1 rounded-lg py-2 text-xs font-bold transition-all',
-              tab === item.id
-                ? 'bg-surface-elevated text-ink shadow-sm border border-line'
-                : 'text-ink-muted hover:text-ink'
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
+      <WeeklyGoalCard />
+
+      {/* Following / Global Segmented Toggle + Sport Filter */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
+          {(
+            [
+              { id: 'all', label: 'Explore Feed' },
+              { id: 'following', label: 'Following' },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                'flex-1 rounded-lg py-2 text-xs font-bold transition-all',
+                tab === item.id
+                  ? 'bg-surface-elevated text-ink shadow-sm border border-line'
+                  : 'text-ink-muted hover:text-ink'
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {(
+            [
+              { id: 'all', label: 'All Activities' },
+              { id: 'strength', label: 'Strength' },
+              { id: 'cardio', label: 'Cardio / GPS' },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              onClick={() => setSportFilter(f.id)}
+              className={cn(
+                'rounded-full border px-3 py-1 text-[11px] font-bold transition-colors',
+                sportFilter === f.id
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-line bg-surface text-ink-muted hover:text-ink'
+              )}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Feed Stream */}
@@ -117,6 +153,7 @@ export function FeedView() {
               key={workout.id}
               workout={workout}
               onOpenComments={(wk) => setSelectedWorkoutId(wk.id)}
+              onOpenShare={(wk) => setShareWorkoutId(wk.id)}
             />
           ))}
         </div>
@@ -125,6 +162,10 @@ export function FeedView() {
       <CommentsDrawer
         workout={selectedWorkout}
         onClose={() => setSelectedWorkoutId(null)}
+      />
+      <ShareCardModal
+        workout={shareWorkout}
+        onClose={() => setShareWorkoutId(null)}
       />
     </div>
   );
